@@ -19,6 +19,26 @@ jobs:
     steps:
       - name: Check out game
         uses: actions/checkout@v4
+      - name: Prepare verified Godot game
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, pathlib, urllib.request
+          assets = {"manifest.webmanifest":"38453d22ab28189f9ce4e9fc12fe5f3cf07df69d7e14a792321b105b4e848481","index.html":"bd40a44faa4796f12ab15abba5a86bca322e53069aa1a5c078041c052e96bc88","vwa.svg":"db76dc27a97963c0b205a549e68d136dca5b591e23d818eede6cb43dca6514f5","play.icon.png":"f67a2becfb12e736f79e335526ffaa44143d9d0c4c6321dc2bb146af905c9b8e","sw.js":"693e7ab3aae6bea7def7b7f7b7f7aa4e71a7efaeba7fe1392508d2810e954bd6","play.png":"3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e","play.apple-touch-icon.png":"818dfaf521ecbe88506fc514462f3e62e8b6224825655d35c64d18e38341990f","play.wasm.gz":"8032306d52d52497129dce5b767baacb660d504bdde28668b1c1337b717eacd8","play.pck":"4dbff7e7ab3fa82aa544d50e0e5bc2001a2cded5707cd19fdf030dcaebe40472","play.js":"33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba","play.audio.worklet.js":"5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3","play.audio.position.worklet.js":"be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8","game.html":"d1528eb14770d0d740243ea851cdab1932378db7c1a9e5ecd27aee95d1c40e35","pixel.ttf":"cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"}
+          base = "https://conan-dau-tri-tin-that-q712.fruitychair16.chatgpt.site/"
+          target = pathlib.Path("conan")
+          target.mkdir(exist_ok=True)
+          def download(item):
+              name, digest = item
+              request = urllib.request.Request(base + name, headers={"User-Agent": "ConanGamePublisher/1.0"})
+              data = urllib.request.urlopen(request, timeout=120).read()
+              if hashlib.sha256(data).hexdigest() != digest:
+                  raise RuntimeError("Asset checksum mismatch: " + name)
+              (target / name).write_bytes(data)
+              print("Verified " + name)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+              list(executor.map(download, assets.items()))
+          (target / ".nojekyll").touch()
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload game
