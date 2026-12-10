@@ -408,6 +408,7 @@ func _instructions() -> void:
 	_button("Đã hiểu",_title if active_modal == "title" else _close_modal,_row(),true)
 
 func _begin_intro() -> void:
+	sound.stop_police()
 	_close_modal()
 	modal = true
 	intro_running = true
@@ -496,7 +497,7 @@ func _intro_update(delta: float) -> void:
 				sound.play("scream",-9)
 			7:
 				cut_caption.text = "Cửa nhà bật mở. Tiếng người gọi nhau vang lên giữa con phố."
-				sound.play("siren",-10)
+				sound.police_arrival(3.8,-10.0)
 				cast.police.visible = true
 				var police_tween := create_tween()
 				police_tween.tween_property(cast.police,"position",Vector2(1420,615),2)
@@ -505,6 +506,7 @@ func _intro_update(delta: float) -> void:
 
 func _end_intro() -> void:
 	if not intro_running and active_modal != "intro": return
+	sound.stop_police()
 	intro_running = false
 	if flash_tween and flash_tween.is_valid(): flash_tween.kill()
 	screen_flash.color.a = 0
@@ -632,6 +634,7 @@ func _draw_effects() -> void:
 					weather_layer.draw_rect(Rect2(obj.pos-Vector2(3,10),Vector2(6,9)),Color("a2c6c0"))
 	if intro_running and intro_time > 16 and intro_time < 18.8:
 		weather_layer.draw_rect(Rect2(cast.shadow.position+Vector2(10,-20),Vector2(10,14)),Color("8d6b50"))
+	_draw_police_car()
 	# Screen-space particles and compact map drawn by undoing camera transform.
 	var inv: Transform2D = get_canvas_transform().affine_inverse()
 	weather_layer.draw_set_transform_matrix(inv)
@@ -659,6 +662,39 @@ func _draw_effects() -> void:
 			weather_layer.draw_arc(base,55,0,TAU,40,Color(.9,.9,.8,.5),2)
 			weather_layer.draw_circle(base+move_vec*40,22,Color(.9,.8,.65,.65))
 	weather_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _police_car_position() -> Vector2:
+	if intro_running and intro_time >= 24.0:
+		return Vector2(1446,lerpf(805.0,650.0,clampf((intro_time-24.0)/3.0,0.0,1.0)))
+	if chase_active:
+		return Vector2(lerpf(1260.0,1430.0,clampf(chase_time/5.0,0.0,1.0)),987)
+	if ending_running and ending_outcome == "good" and ending_time < 6.5:
+		return Vector2(lerpf(1290.0,1440.0,clampf(ending_time/2.6,0.0,1.0)),987)
+	if ending_running and ending_outcome == "bad" and ending_shot == 2:
+		return Vector2(lerpf(950.0,1435.0,clampf((ending_time-6.5)/3.0,0.0,1.0)),738)
+	return Vector2.INF
+
+func _draw_police_car() -> void:
+	var position := _police_car_position()
+	if not position.is_finite(): return
+	var angle := 0.0 if intro_running else PI/2.0
+	weather_layer.draw_set_transform(position,angle)
+	weather_layer.draw_rect(Rect2(-17,-20,34,44),Color(0,0,0,0.3))
+	weather_layer.draw_rect(Rect2(-15,-16,5,10),Color("080e17"))
+	weather_layer.draw_rect(Rect2(10,-16,5,10),Color("080e17"))
+	weather_layer.draw_rect(Rect2(-15,10,5,10),Color("080e17"))
+	weather_layer.draw_rect(Rect2(10,10,5,10),Color("080e17"))
+	weather_layer.draw_rect(Rect2(-12,-25,24,50),Color("e7edf0"))
+	weather_layer.draw_rect(Rect2(-12,-4,24,17),Color("172632"))
+	weather_layer.draw_rect(Rect2(-9,-17,18,10),Color("76bbd3"))
+	weather_layer.draw_rect(Rect2(-9,13,18,7),Color("76bbd3"))
+	weather_layer.draw_rect(Rect2(-8,-3,16,13),Color("f3f5f5"))
+	var flash := sin(clock*18.0) > 0.0
+	weather_layer.draw_rect(Rect2(-9,-1,9,5),Color("ff344f") if flash else Color("722534"))
+	weather_layer.draw_rect(Rect2(0,-1,9,5),Color("256081") if flash else Color("36baff"))
+	weather_layer.draw_rect(Rect2(-10,-25,6,3),Color("fff7b7"))
+	weather_layer.draw_rect(Rect2(4,-25,6,3),Color("fff7b7"))
+	weather_layer.draw_set_transform(Vector2.ZERO)
 
 func _objective_position() -> Vector2:
 	if chase_active:
@@ -943,7 +979,7 @@ func _start_chase() -> void:
 	chase_tween.tween_property(cast.mizuno,"position",Vector2(1448,988),.6)
 	chase_tween.tween_callback(_caught)
 	cast.police.position = Vector2(1387,990)
-	sound.play("siren",-16)
+	sound.police_arrival(6.8,-14.0)
 
 func _caught() -> void:
 	if not chase_active: return
@@ -952,6 +988,7 @@ func _caught() -> void:
 	_play_ending(true)
 
 func _play_ending(good: bool) -> void:
+	sound.stop_police()
 	chase_active = false
 	question_locked = false
 	if chase_tween and chase_tween.is_valid(): chase_tween.kill()
@@ -1001,7 +1038,7 @@ func _ending_update(delta: float) -> void:
 					camera.position = Vector2(1420,950)
 					camera.zoom = Vector2(2.4,2.4)
 					cut_caption.text = "CUỐI CON HẺM\nCảnh sát đã chặn lối ra. Mizuno không còn đường thoát."
-					sound.play("siren",-17)
+					sound.police_arrival(3.2,-12.0)
 				1:
 					cast.mizuno.visible = false
 					camera.position = player.position
@@ -1033,7 +1070,7 @@ func _ending_update(delta: float) -> void:
 					camera.position = Vector2(780,620)
 					camera.zoom = Vector2(0.95,0.95)
 					cut_caption.text = "NHỮNG ĐÊM SAU\nNhiều vụ án mạng mới liên tiếp xảy ra. Hung thủ vẫn chưa bị bắt."
-					sound.play("siren",-21)
+					sound.police_arrival(3.0,-23.0)
 				3:
 					camera.position = player.position
 					camera.zoom = Vector2(2.0,2.0)
@@ -1048,6 +1085,7 @@ func _ending_update(delta: float) -> void:
 
 func _finish_ending() -> void:
 	if not ending_running: return
+	sound.stop_police()
 	ending_running = false
 	intro_letterbox.visible = false
 	hud.visible = false

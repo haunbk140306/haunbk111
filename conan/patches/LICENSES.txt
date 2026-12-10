@@ -4,3 +4,9 @@ Retrieved copy: https://sfxfree.com/sound/fs-235592-high-pitched-girl-scream
 The approved YouTube sample credits tcrocker68: https://www.youtube.com/watch?v=8sXNXpdQaew
 Audio converted to mono 44.1 kHz with short edge fades; no dialogue.
 Ayumi and town sprite sheets generated specifically for this game update.
+
+Police arrival siren: Police siren.mp3 by MultiMax2121. CC0 1.0.
+Original source: https://freesound.org/people/MultiMax2121/sounds/156869/
+Approved YouTube sample: https://www.youtube.com/watch?v=xTUCc77n8II
+Retrieved copy: https://sfxfree.com/audio/fs-156869
+Excerpt 00:06-00:14, converted to mono WAV with edge fades and mild filtering.

@@ -26,13 +26,16 @@ def patch_pack(root):
         data = original[base + offset:base + offset + size]
         assert hashlib.md5(data).digest() == digest, path
         files[path] = data
-    for script in ['main', 'case_data', 'actor']:
+    for script in ['main', 'case_data', 'actor', 'sound']:
         files.pop('scripts/' + script + '.gd.remap')
         files.pop('scripts/' + script + '.gdc')
         files['scripts/' + script + '.gd'] = (root / 'conan/patches' / (script + '.gd')).read_bytes()
     sample = '.godot/imported/scream.wav-9fcd19934a453f87d095f2a7145eb276.sample'
     assert sample in files
     files[sample] = (root / 'conan/patches/scream.sample').read_bytes()
+    siren = '.godot/imported/siren.wav-561b954d08b3d0c2c07df59e718b1a09.sample'
+    assert siren in files
+    files[siren] = (root / 'conan/patches/siren.sample').read_bytes()
     files['assets/ayumi.webp'] = (root / 'conan/patches/ayumi.webp').read_bytes()
     files['assets/town.webp'] = (root / 'conan/patches/town.webp').read_bytes()
     files['assets/yusaku.webp'] = (root / 'conan/patches/yusaku.webp').read_bytes()

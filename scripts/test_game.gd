@@ -47,7 +47,22 @@ func run() -> void:
 		game._intro_update(1.0)
 		await process_frame
 	check(game.intro_running,"Intro is active before its end")
+	check(absf(game.sound.police.stream.get_length()-8.0) < 0.05,"Approved recorded police siren loaded")
+	game.intro_time = 24.1
+	game._intro_update(0.0)
+	check(game._police_car_position().is_finite(),"Police car arrives during the intro siren")
+	check(game.sound.police_remaining > 0.0,"Police siren starts on arrival")
+	game.sound._process(0.4)
+	var distant_volume: float = game.sound.police.volume_db
+	game.sound._process(0.4)
+	check(game.sound.police.volume_db > distant_volume,"Approaching car grows louder")
+	game.sound.toggle()
+	check(game.sound.police_remaining == 0.0 and not game.sound.police.playing,"Muting stops siren")
+	game.sound.toggle()
+	check(not game.sound.police.playing,"Unmuting does not restart an old siren")
+
 	game._end_intro()
+	check(game.sound.police_remaining == 0.0,"Skipping intro stops police audio")
 	game._close_modal()
 	game.nearby = "mori"
 	game._interact()
