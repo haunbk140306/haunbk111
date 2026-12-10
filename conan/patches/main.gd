@@ -116,10 +116,10 @@ func _build_world() -> void:
 	team.append(_actor("mitsuhiko","companions",2,"Tsuburaya Mitsuhiko",Vector2(735,558),47))
 	team.append(_actor("genta","companions",3,"Kojima Genta",Vector2(735,610),49))
 	team.append(_actor("ayumi","ayumi",0,"Yoshida Ayumi",Vector2(735,650),47))
-	cast.mori = _actor("mori","companions",4,"Mōri Kogorō",Vector2(480,288),61)
-	cast.yusaku = _actor("yusaku","yusaku",0,"Kudō Yūsaku",Vector2(867,664),61)
+	cast.mori = _actor("mori","companions",4,"Mori Kogoro",Vector2(480,288),61)
+	cast.yusaku = _actor("yusaku","yusaku",0,"Kudo Yusaku",Vector2(867,664),61)
 	cast.takeda = _actor("takeda","npcs",6,"Takeda Naoki",Vector2(1300,290),59)
-	cast.sasaki = _actor("sasaki","npcs",4,"Sasaki Yūta",Vector2(280,657),56)
+	cast.sasaki = _actor("sasaki","npcs",4,"Sasaki Yuta",Vector2(280,657),56)
 	cast.aoki = _actor("aoki","npcs",5,"Aoki Misaki",Vector2(1247,288),56)
 	cast.mizuno = _actor("mizuno","npcs",6,"Mizuno Ren",Vector2(922,658),59)
 	cast.shadow = _actor("shadow","companions",6,"Bóng đen",Vector2(1120,285),60)
@@ -264,7 +264,7 @@ func _build_ui() -> void:
 	objective_label = _label("",19,taskbox)
 	instruction_label = _label("",13,taskbox,Color("bdd0d4"))
 	var location_label := Label.new()
-	location_label.text = "SAKURACHŌ · TOKYO\nMùa xuân / Vụ án hư cấu"
+	location_label.text = "SAKURACHO · TOKYO\nMùa xuân / Vụ án hư cấu"
 	location_label.position = Vector2(25,655)
 	location_label.add_theme_font_size_override("font_size",13)
 	location_label.add_theme_color_override("font_shadow_color",Color("102b38"))
@@ -404,7 +404,7 @@ func _instructions() -> void:
 	_text("WASD hoặc phím mũi tên: di chuyển. E hoặc Space: kiểm tra vật / trò chuyện gần bạn. J: sổ chứng cứ. H: gợi ý. Esc: menu.")
 	_text("Điện thoại: kéo ở góc trái dưới để di chuyển; chạm nút Kiểm tra. Chơi màn hình ngang để có tầm nhìn rộng.")
 	_text("Chấm đỏ trên minimap là nơi cần đến. Có 3 câu TIN THẬT / TIN GIẢ, mỗi câu chỉ chọn một lần. Đúng ít nhất 2/3 câu để bắt hung thủ; sai từ 2 câu là kết xấu.")
-	_text("Haibara, Mitsuhiko và Genta đưa mẹo ngắn. Mori và Yūsaku gợi ý cách suy luận sâu hơn. Tiến độ tự lưu sau mỗi manh mối.")
+	_text("Haibara, Mitsuhiko và Genta đưa mẹo ngắn. Mori và Yusaku gợi ý cách suy luận sâu hơn. Tiến độ tự lưu sau mỗi manh mối.")
 	_button("Đã hiểu",_title if active_modal == "title" else _close_modal,_row(),true)
 
 func _begin_intro() -> void:
@@ -535,7 +535,7 @@ func _end_intro() -> void:
 	quiz_first.clear()
 	completed_quizzes.clear()
 	solved = false
-	_clear_modal("Sáng hôm sau", "SAKURACHŌ · TOKYO")
+	_clear_modal("Sáng hôm sau", "SAKURACHO · TOKYO")
 	_portrait("conan","Trên mạng đang lan truyền một đoạn clip buộc tội người giao hàng. Nhưng clip chỉ cho thấy một cuộc tranh luận…")
 	_text("Gặp Mori trước quán cà phê. Tìm điều đã xảy ra sau đoạn phim đó.")
 	_button("Bắt đầu điều tra",_close_modal,_row(),true)
@@ -903,7 +903,7 @@ func _route_scene() -> void:
 		_clear_modal("Đường chạy dẫn tới nhà xe")
 		_portrait("conan","Ở khung đầu Takeda có túi nâu. Khi chạy ra, người áo đen ôm một vật màu nâu. Hai camera nối được bằng cùng chiếc xe vệ sinh, không chỉ bằng giờ hiển thị.")
 		_clue_card("ĐOẠN GHI LIÊN TỤC","Người áo đen mang túi vào nhà xe. Mizuno bước ra sau đó, không còn áo khoác và túi. Không có người khác đi qua cửa.")
-		_text("Yūsaku: ‘Kiểm tra cả những gì camera không thấy. Nhà xe có lối thoát nào khác không?’")
+		_text("Yusaku: ‘Kiểm tra cả những gì camera không thấy. Nhà xe có lối thoát nào khác không?’")
 		_button("Kiểm tra phía sau nhà xe",func(): _advance("route",6);_close_modal(),_row(),true)
 	,row,true)
 
@@ -1160,11 +1160,11 @@ func _detective_hint(id: String) -> void:
 func _hint_menu() -> void:
 	if intro_running: return
 	_clear_modal("Cần một góc nhìn khác?", "ĐỒNG ĐỘI & THÁM TỬ")
-	_text("Nhóm bạn đưa gợi ý ngắn. Mori giúp kiểm tra chứng cứ, Yūsaku giúp tìm lỗ hổng trong suy luận.")
+	_text("Nhóm bạn đưa gợi ý ngắn. Mori giúp kiểm tra chứng cứ, Yusaku giúp tìm lỗ hổng trong suy luận.")
 	var row := _row()
 	_button("Nhóm thám tử nhí",_friend_hint,row)
-	_button("Mōri Kogorō",func(): _detective_hint("mori"),row)
-	_button("Kudō Yūsaku",func(): _detective_hint("yusaku"),row)
+	_button("Mori Kogoro",func(): _detective_hint("mori"),row)
+	_button("Kudo Yusaku",func(): _detective_hint("yusaku"),row)
 	_button("Quay lại",_close_modal,_row(),true)
 
 func _pause_menu() -> void:

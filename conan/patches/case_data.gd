@@ -28,7 +28,7 @@ const QUIZZES := {
 	}
 }
 const OBJECTS := [
-	{"id":"mori", "title":"Mōri Kogorō", "pos":Vector2(480,288)},
+	{"id":"mori", "title":"Mori Kogoro", "pos":Vector2(480,288)},
 	{"id":"phone", "title":"Vị trí điện thoại rơi", "pos":Vector2(1432,584)},
 	{"id":"camera", "title":"Tiệm ảnh Aoki · Camera gốc", "pos":Vector2(1302,285)},
 	{"id":"store", "title":"Cửa hàng · Kiểm tra ngoại phạm", "pos":Vector2(226,657)},
