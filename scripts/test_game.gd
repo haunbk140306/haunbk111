@@ -64,11 +64,17 @@ func run() -> void:
 	game._end_intro()
 	check(game.sound.police_remaining == 0.0,"Skipping intro stops police audio")
 	game._close_modal()
+	var first_guide: Vector2 = game._navigation_waypoint()
+	check(game.guide_path.size() > 1,"Guidance finds a street route to Mori")
+	check(first_guide.distance_to(game.player.position) < 40.0,"Guidance points to the next street segment instead of through buildings")
+	var first_goal: Vector2i = game.guide_goal
 	game.nearby = "mori"
 	game._interact()
 	press("Đến hiện trường")
 	check(game.phase == 1,"Mori unlocks scene")
 	check(game._objective_position() == Vector2(1432,584),"Minimap advances to phone")
+	game._navigation_waypoint()
+	check(game.guide_goal != first_goal,"Guidance changes when the objective advances")
 	game._phone_scene()
 	press("Ghi cuộc hẹn vào sổ")
 	check(game.evidence.has("appointment"),"Appointment recorded")

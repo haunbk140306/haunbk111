@@ -63,6 +63,11 @@ var question_locked := false
 var scene_ready := false
 var inspected_cabinets: Array[int] = []
 var tests_mode := false
+var route_grid: AStarGrid2D
+var guide_path := PackedVector2Array()
+var guide_cell := Vector2i(-1,-1)
+var guide_goal := Vector2i(-1,-1)
+var guide_refresh := -1.0
 
 func _ready() -> void:
 	tests_mode = "--test" in OS.get_cmdline_user_args()
@@ -107,6 +112,7 @@ func _build_world() -> void:
 		cs.position = r.get_center()
 		body.add_child(cs)
 		world.add_child(body)
+	_build_route_grid(solids)
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
 	world.add_child(actors)
@@ -646,6 +652,7 @@ func _draw_effects() -> void:
 			weather_layer.draw_rect(Rect2(-2,-1,4*p.z+1,2*p.z+1),c)
 	weather_layer.draw_set_transform_matrix(inv)
 	if not modal and not intro_running and ending_outcome == "":
+		_draw_navigation_arrow(inv)
 		weather_layer.draw_style_box(_style(Color("102b38e8")),Rect2(1100,98,158,128))
 		weather_layer.draw_texture_rect(load("res://assets/tokyo.png"),Rect2(1110,108,138,92),false,Color(.85,.92,.90))
 		var pos := Vector2(1110,108)+player.position/MAP_SIZE*Vector2(138,92)
@@ -662,6 +669,63 @@ func _draw_effects() -> void:
 			weather_layer.draw_arc(base,55,0,TAU,40,Color(.9,.9,.8,.5),2)
 			weather_layer.draw_circle(base+move_vec*40,22,Color(.9,.8,.65,.65))
 	weather_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _build_route_grid(solids: Array) -> void:
+	route_grid = AStarGrid2D.new()
+	route_grid.region = Rect2i(0,0,96,64)
+	route_grid.cell_size = Vector2(16,16)
+	route_grid.offset = Vector2(8,8)
+	route_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	route_grid.update()
+	for y in range(64):
+		for x in range(96):
+			var cell := Vector2i(x,y)
+			var point := route_grid.get_point_position(cell)
+			for solid: Rect2 in solids:
+				if solid.grow(10).has_point(point):
+					route_grid.set_point_solid(cell,true)
+					break
+
+func _walkable_cell(point: Vector2) -> Vector2i:
+	var cell := Vector2i(clampi(int(point.x/16),0,95),clampi(int(point.y/16),0,63))
+	if not route_grid.is_point_solid(cell): return cell
+	var best := cell
+	var distance := INF
+	for y in range(maxi(0,cell.y-4),mini(64,cell.y+5)):
+		for x in range(maxi(0,cell.x-4),mini(96,cell.x+5)):
+			var candidate := Vector2i(x,y)
+			if route_grid.is_point_solid(candidate): continue
+			var d := point.distance_squared_to(route_grid.get_point_position(candidate))
+			if d < distance:
+				distance = d
+				best = candidate
+	return best
+
+func _navigation_waypoint() -> Vector2:
+	var goal := _objective_position()
+	if player.position.distance_to(goal) <= 65: return goal
+	var current := _walkable_cell(player.position)
+	var destination := _walkable_cell(goal)
+	if current != guide_cell or destination != guide_goal or clock-guide_refresh > 0.4:
+		guide_cell = current
+		guide_goal = destination
+		guide_refresh = clock
+		guide_path = route_grid.get_point_path(current,destination)
+	if guide_path.size() > 1: return guide_path[1]
+	return goal
+
+func _draw_navigation_arrow(inv: Transform2D) -> void:
+	if solved or player.position.distance_to(_objective_position()) <= 65: return
+	var direction := player.position.direction_to(_navigation_waypoint())
+	if direction.is_zero_approx(): return
+	var screen_position := get_canvas_transform()*player.position
+	var center := screen_position+Vector2(0,-32)+direction*(74.0+sin(clock*4.0)*3.0)
+	weather_layer.draw_set_transform_matrix(inv*Transform2D(direction.angle(),center))
+	var shape := PackedVector2Array([Vector2(18,0),Vector2(-2,-13),Vector2(-2,-6),Vector2(-16,-6),Vector2(-16,6),Vector2(-2,6),Vector2(-2,13)])
+	weather_layer.draw_colored_polygon(shape,Color("ffcf52"))
+	shape.append(shape[0])
+	weather_layer.draw_polyline(shape,Color("102536"),3.0,true)
+	weather_layer.draw_set_transform_matrix(inv)
 
 func _police_car_position() -> Vector2:
 	if intro_running and intro_time >= 24.0:
