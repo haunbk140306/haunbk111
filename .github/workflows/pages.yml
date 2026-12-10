@@ -73,7 +73,29 @@ jobs:
       - name: Upload game
         uses: actions/upload-pages-artifact@v3
         with:
+          name: conan-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: "."
+      - name: Wait for uploaded package metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_NAME: conan-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          url = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"] + "/artifacts"
+          for attempt in range(30):
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  artifacts = json.load(response)["artifacts"]
+              if any(a["name"] == os.environ["PACKAGE_NAME"] for a in artifacts):
+                  print("Prepared package is visible for deployment.")
+                  break
+              time.sleep(2)
+          else:
+              raise RuntimeError("Uploaded package metadata is not available yet.")
+          PY
       - name: Publish game
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: conan-pages-${{ github.run_id }}-${{ github.run_attempt }}
