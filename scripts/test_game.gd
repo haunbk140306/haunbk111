@@ -12,6 +12,18 @@ func find_button(root: Node, text: String) -> Button:
 		var result := find_button(c,text)
 		if result: return result
 	return null
+func find_choice(root: Node, index: int) -> Button:
+	for child in root.get_children():
+		if child is Button and child.get_meta("choice",-1) == index: return child
+		var result := find_choice(child,index)
+		if result: return result
+	return null
+func choose(index: int) -> void:
+	var button := find_choice(game.modal_body,index)
+	check(button != null,"Choice exists: %d" % index)
+	if button:
+		check(not button.disabled,"Choice available")
+		button.pressed.emit()
 func press(text: String) -> void:
 	var b := find_button(game.modal_body,text)
 	check(b != null,"Button missing: "+text)
@@ -66,7 +78,43 @@ func run() -> void:
 	game._close_modal()
 	var first_guide: Vector2 = game._navigation_waypoint()
 	check(game.guide_path.size() > 1,"Guidance finds a street route to Mori")
-	check(first_guide.distance_to(game.player.position) < 40.0,"Guidance points to the next street segment instead of through buildings")
+	check(game._guide_segment_clear(game.player.position,first_guide),"Guidance follows a clear street corridor")
+	# Follow guidance through turns for every investigation objective.
+	var guide_start: Vector2 = game.player.position
+	for stage in range(10):
+		game.phase = stage
+		game.guide_path.clear()
+		var reached := false
+		for step in range(1200):
+			var goal: Vector2 = game._objective_position()
+			if game.player.position.distance_to(goal) <= 65:
+				reached = true
+				break
+			var next: Vector2 = game._navigation_waypoint()
+			check(game._guide_segment_clear(game.player.position,next),"Arrow segment avoids walls")
+			game.player.position = game.player.position.move_toward(next,6.0)
+			game.clock += 1.0/30.0
+		if not reached: print("STUCK ",stage," pos=",game.player.position," next=",game._navigation_waypoint()," index=",game.guide_index," size=",game.guide_path.size())
+		check(reached,"Guidance reaches objective %d without getting stuck" % stage)
+	game.phase = 0
+	game.player.position = Vector2(1100,276)
+	game.guide_path.clear()
+	check(game._navigation_waypoint() != game.player.position,"Guidance leads away from a wall's safety margin")
+	game.player.position = guide_start
+	game.guide_path.clear()
+	game._navigation_waypoint()
+	game._update_navigation_arrow(1.0/60.0)
+	var stable_angle: float = game.guide_angle
+	var stable_route: float = game.guide_refresh
+	for frame in range(120):
+		game.clock += 1.0/60.0
+		game._update_navigation_arrow(1.0/60.0)
+	check(is_equal_approx(stable_angle,game.guide_angle),"Standing still does not shake the arrow")
+	check(stable_route == game.guide_refresh,"Standing still retains the chosen route")
+	game.modal = true
+	game._update_navigation_arrow(1.0/60.0)
+	check(not game.guide_visible,"Dialog hides navigation arrow")
+	game.modal = false
 	var first_goal: Vector2i = game.guide_goal
 	game.nearby = "mori"
 	game._interact()
@@ -79,23 +127,46 @@ func run() -> void:
 	press("Ghi cuộc hẹn vào sổ")
 	check(game.evidence.has("appointment"),"Appointment recorded")
 	await snap("Conan_Godot_Pho_Tokyo")
-	# Wrong answers must not unlock the next stage or award first-try correctness.
-	game._quiz("video",func(): game._advance("original",3);game._close_modal())
-	press("TIN THẬT")
-	check(not game.quiz_first.video,"Wrong first try preserved")
-	check(not game.evidence.has("original"),"Wrong answer does not grant clue")
-	var locked_answer := find_button(game.modal_body,"TIN GIẢ")
+	# Each witness has four distinct reasoning questions and three custom choices.
+	var question_ids := {}
+	for witness in game.Data.WITNESS_QUIZZES:
+		check(game.Data.WITNESS_QUIZZES[witness].size() == 4,"Four questions for "+witness)
+		for id in game.Data.WITNESS_QUIZZES[witness]:
+			check(not question_ids.has(id),"Questions do not repeat across witnesses")
+			check(game.Data.QUIZZES[id].options.size() == 3,"Three reasoning alternatives")
+			question_ids[id] = true
+	check(question_ids.size() == 12,"Twelve unique questions")
+	game._witness_quiz("aoki",func(): game._advance("original",3);game._close_modal())
+	check(not find_button(game.modal_body,"Tiếp tục").visible,"Cannot proceed before answering")
+	choose(0)
+	check(not game.quiz_first.camera_gap,"Wrong first try preserved")
+	var locked_answer := find_choice(game.modal_body,1)
 	check(locked_answer.disabled,"Second answer is disabled")
 	locked_answer.pressed.emit()
-	check(not game.quiz_first.video,"Second answer cannot change recorded result")
+	check(not game.quiz_first.camera_gap,"Second answer cannot change recorded result")
 	press("Tiếp tục")
-	check(game.phase == 3,"One wrong answer allows investigation to continue")
+	for id in game.Data.WITNESS_QUIZZES.aoki.slice(1):
+		check(game.phase == 2 and not game.evidence.has("original"),"Clue locked until fourth answer")
+		choose(game.Data.QUIZZES[id].answer)
+		press("Tiếp tục")
+	check(game.phase == 3 and game.evidence.has("original"),"Four answers complete Aoki interview")
 	game._alibi_scene()
 	press("Ghi ngoại phạm đã kiểm chứng")
+	choose(game.Data.QUIZZES.causal_claim.answer)
+	press("Tiếp tục")
+	check(game.phase == 3 and not game.evidence.has("alibis"),"Sasaki clue waits for all four answers")
+	game._witness_quiz("sasaki",func(): game._advance("alibis",4);game._close_modal())
+	for id in game.Data.WITNESS_QUIZZES.sasaki.slice(1):
+		choose(game.Data.QUIZZES[id].answer)
+		press("Tiếp tục")
+	check(game.phase == 4 and game.evidence.has("alibis"),"Sasaki resumes and completes four questions")
 	game._screenshot_scene()
 	press("Đánh giá bằng chứng này")
-	press("TIN GIẢ")
-	press("Tiếp tục")
+	for id in game.Data.WITNESS_QUIZZES.mizuno:
+		check(game.phase == 4,"Mizuno clue waits for fourth answer")
+		choose(game.Data.QUIZZES[id].answer)
+		press("Tiếp tục")
+	check(game.phase == 5 and game.completed_quizzes.size() == 12,"All twelve witness questions complete")
 	game._route_scene()
 	press("Cùng chiếc xe vệ sinh đi qua")
 	press("Kiểm tra phía sau nhà xe")
@@ -108,32 +179,40 @@ func run() -> void:
 	press("Mang kết quả về bảng suy luận")
 	check(game.evidence.size() == 7,"All seven evidence entries")
 	game._deduction(0)
-	press("Câu hỏi cuối")
-	press("TIN THẬT")
-	press("Tiếp tục")
+	press("Kết luận vụ án")
 	press("Đuổi theo Mizuno")
-	check(game.chase_active,"Final chase started after two correct answers")
+	check(game.chase_active,"Eleven correct answers unlock final chase")
 	check(game._objective_position() == game.cast.mizuno.position,"Minimap tracks moving suspect")
 	game._caught()
-	check(game.ending_outcome == "good" and game.ending_running,"Two out of three gives good cinematic")
+	check(game.ending_outcome == "good" and game.ending_running,"Eleven out of twelve gives good cinematic")
 	game._ending_update(13.0)
 	check(game.solved and not game.ending_running,"Good cinematic ends in results")
-	check(game._correct_answers() == 2,"Exactly two correct answers recorded")
+	check(game._correct_answers() == 11,"All twelve first-attempt answers counted")
 	await snap("Conan_Godot_Ket_Qua")
-	# Two incorrect answers end the game; the third question cannot rescue it.
-	game._begin_intro()
-	game._end_intro()
-	game._quiz("video",func(): game._close_modal())
-	press("TIN THẬT")
-	press("Tiếp tục")
-	game._quiz("screen",func(): game._close_modal())
-	press("TIN THẬT")
-	check(game.ending_outcome == "bad" and game.ending_running,"Two wrong answers start bad cinematic")
-	check(not game.solved,"Bad ending does not mark suspect caught")
-	game._ending_update(7.0)
-	check(game.ending_shot == 2,"Bad cinematic reaches new-crimes shot")
-	game._ending_update(7.0)
-	check(not game.ending_running,"Bad cinematic ends in results")
+	# Complete all interviews even with wrong answers; score is evaluated at deduction.
+	for correct_count in [7,8]:
+		game._begin_intro()
+		game._end_intro()
+		var answered := 0
+		for witness in game.Data.WITNESS_QUIZZES:
+			game._witness_quiz(witness,func(): game._close_modal())
+			for id in game.Data.WITNESS_QUIZZES[witness]:
+				var answer: int = game.Data.QUIZZES[id].answer
+				if answered >= correct_count: answer = (answer+1)%3
+				choose(answer)
+				check(not game.ending_running,"Interview continues until all four questions are answered")
+				press("Tiếp tục")
+				answered += 1
+		game.evidence.assign(game.Data.CLUES.keys())
+		game._deduction(0)
+		press("Kết luận vụ án")
+		if correct_count == 7:
+			check(game.ending_outcome == "bad" and game.ending_running,"Seven out of twelve loses")
+			game._ending_update(7.0)
+			check(game.ending_shot == 2,"Bad cinematic reaches new-crimes shot")
+			game._ending_update(7.0)
+		else:
+			check(find_button(game.modal_body,"Đuổi theo Mizuno") != null,"Eight out of twelve unlocks confrontation")
 	# Restart removes the terminal state and previous answer records.
 	game._begin_intro()
 	game._end_intro()

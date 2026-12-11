@@ -4,7 +4,7 @@ const Actor = preload("res://scripts/actor.gd")
 const Data = preload("res://scripts/case_data.gd")
 const Sound = preload("res://scripts/sound.gd")
 const View = preload("res://scripts/evidence_view.gd")
-const SAVE_PATH := "user://conan47_save_v2.json"
+const SAVE_PATH := "user://conan47_save_v4.json"
 const MAP_SIZE := Vector2(1536,1024)
 var world: Node2D
 var actors: Node2D
@@ -68,6 +68,10 @@ var guide_path := PackedVector2Array()
 var guide_cell := Vector2i(-1,-1)
 var guide_goal := Vector2i(-1,-1)
 var guide_refresh := -1.0
+var guide_solids: Array[Rect2] = []
+var guide_index := 1
+var guide_angle := 0.0
+var guide_visible := false
 
 func _ready() -> void:
 	tests_mode = "--test" in OS.get_cmdline_user_args()
@@ -397,7 +401,7 @@ func _title() -> void:
 	_clear_modal("47 GIÂY\nBỊ ĐÁNH CẮP", "CONAN · TIN GIẢ / TIN THẬT")
 	_portrait("conan","Một người đã bị kết tội trên mạng. Một đoạn phim bị cắt mất ngữ cảnh. Cùng nhóm thám tử nhí đi tìm sự thật giữa phố Tokyo.")
 	_text("Khám phá hiện trường · Kiểm tra bản gốc · Đối chiếu vật chứng · Vạch trần hung thủ")
-	_text("Có 3 câu, mỗi câu chỉ chọn một lần. Đúng ít nhất 2/3 câu để bắt hung thủ. Sai từ 2 câu sẽ mở kết xấu.")
+	_text("Mỗi nhân chứng có 4 câu suy luận, tổng 12 câu. Mỗi câu chỉ chọn một lần. Đúng ít nhất 8/12 câu để bắt hung thủ.")
 	var row := _row()
 	_button("Bắt đầu vụ án",_begin_intro,row,true)
 	var resume := _button("Tiếp tục đã lưu",_load_game,row)
@@ -409,11 +413,14 @@ func _instructions() -> void:
 	_clear_modal("Cách chơi", "ĐIỀU TRA BẰNG CHỨNG CỨ")
 	_text("WASD hoặc phím mũi tên: di chuyển. E hoặc Space: kiểm tra vật / trò chuyện gần bạn. J: sổ chứng cứ. H: gợi ý. Esc: menu.")
 	_text("Điện thoại: kéo ở góc trái dưới để di chuyển; chạm nút Kiểm tra. Chơi màn hình ngang để có tầm nhìn rộng.")
-	_text("Chấm đỏ trên minimap là nơi cần đến. Có 3 câu TIN THẬT / TIN GIẢ, mỗi câu chỉ chọn một lần. Đúng ít nhất 2/3 câu để bắt hung thủ; sai từ 2 câu là kết xấu.")
+	_text("Chấm đỏ trên minimap là nơi cần đến. Mỗi nhân chứng có 4 câu suy luận về Học viện, chính trị, bình đẳng giới và mạng xã hội; tổng 12 câu, mỗi câu có ba phương án. Các tình huống là giả định. Mỗi câu chỉ chọn một lần. Đúng ít nhất 8/12 câu để bắt hung thủ; kết quả được tính sau khi hoàn thành điều tra.")
 	_text("Haibara, Mitsuhiko và Genta đưa mẹo ngắn. Mori và Yusaku gợi ý cách suy luận sâu hơn. Tiến độ tự lưu sau mỗi manh mối.")
 	_button("Đã hiểu",_title if active_modal == "title" else _close_modal,_row(),true)
 
 func _begin_intro() -> void:
+	guide_path.clear()
+	guide_visible = false
+	guide_goal = Vector2i(-1,-1)
 	sound.stop_police()
 	_close_modal()
 	modal = true
@@ -613,6 +620,7 @@ func _process(delta: float) -> void:
 		chase_time += delta
 		if chase_time > 1 and player.position.distance_to(cast.mizuno.position) < 48: _caught()
 	if not scene_ready: return
+	_update_navigation_arrow(delta)
 	if toast_time > 0:
 		toast_time -= delta
 		if toast_time <= 0: toast_label.visible = false
@@ -671,6 +679,9 @@ func _draw_effects() -> void:
 	weather_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _build_route_grid(solids: Array) -> void:
+	guide_solids.clear()
+	for solid: Rect2 in solids:
+		guide_solids.append(solid.grow(12))
 	route_grid = AStarGrid2D.new()
 	route_grid.region = Rect2i(0,0,96,64)
 	route_grid.cell_size = Vector2(16,16)
@@ -682,7 +693,7 @@ func _build_route_grid(solids: Array) -> void:
 			var cell := Vector2i(x,y)
 			var point := route_grid.get_point_position(cell)
 			for solid: Rect2 in solids:
-				if solid.grow(10).has_point(point):
+				if solid.grow(12).has_point(point):
 					route_grid.set_point_solid(cell,true)
 					break
 
@@ -701,27 +712,71 @@ func _walkable_cell(point: Vector2) -> Vector2i:
 				best = candidate
 	return best
 
+func _guide_segment_clear(start: Vector2, finish: Vector2) -> bool:
+	# Check the whole corridor, including clearance for the player's body.
+	var steps := maxi(1,ceili(start.distance_to(finish)/4.0))
+	for i in range(steps+1):
+		var point := start.lerp(finish,float(i)/steps)
+		for solid in guide_solids:
+			# A player touching a wall can start inside the safety margin.
+			# Let guidance lead out of that convex margin, never deeper into it.
+			if solid.has_point(start) and not solid.has_point(finish): continue
+			if solid.has_point(point): return false
+	return true
+
 func _navigation_waypoint() -> Vector2:
 	var goal := _objective_position()
-	if player.position.distance_to(goal) <= 65: return goal
 	var current := _walkable_cell(player.position)
 	var destination := _walkable_cell(goal)
-	if current != guide_cell or destination != guide_goal or clock-guide_refresh > 0.4:
+	var off_route := not guide_path.is_empty()
+	var closest_distance := INF
+	var progress_index := guide_index
+	for i in range(maxi(0,guide_index-1),guide_path.size()-1):
+		var nearest := Geometry2D.get_closest_point_to_segment(player.position,guide_path[i],guide_path[i+1])
+		var distance := player.position.distance_to(nearest)
+		if distance < closest_distance:
+			closest_distance = distance
+			progress_index = i+1
+		if distance <= 40: off_route = false
+	if not off_route: guide_index = progress_index
+	# Keep a route until the goal changes or the player leaves its corridor.
+	if guide_path.is_empty() or destination != guide_goal or off_route:
 		guide_cell = current
 		guide_goal = destination
 		guide_refresh = clock
 		guide_path = route_grid.get_point_path(current,destination)
-	if guide_path.size() > 1: return guide_path[1]
-	return goal
+		guide_index = 1
+	if _guide_segment_clear(player.position,goal): return goal
+	if guide_path.size() < 2: return player.position
+	var waypoint := player.position
+	# Look ahead across visible street segments instead of aiming at each tile.
+	for i in range(guide_index,guide_path.size()):
+		var point := guide_path[i]
+		if not _guide_segment_clear(player.position,point): break
+		waypoint = point
+		if player.position.distance_to(point) >= 112: break
+	return waypoint
+
+func _update_navigation_arrow(delta: float) -> void:
+	if solved or modal or intro_running or ending_outcome != "" or player.position.distance_to(_objective_position()) <= 65:
+		guide_visible = false
+		return
+	var direction := player.position.direction_to(_navigation_waypoint())
+	if direction.is_zero_approx():
+		guide_visible = false
+		return
+	var target_angle := direction.angle()
+	if not guide_visible:
+		guide_angle = target_angle
+	else:
+		guide_angle = lerp_angle(guide_angle,target_angle,1.0-exp(-delta*10.0))
+	guide_visible = true
 
 func _draw_navigation_arrow(inv: Transform2D) -> void:
-	if solved or player.position.distance_to(_objective_position()) <= 65: return
-	var direction := player.position.direction_to(_navigation_waypoint())
-	if direction.is_zero_approx(): return
-	var screen_position := get_canvas_transform()*player.position
-	var center := screen_position+Vector2(0,-32)+direction*(74.0+sin(clock*4.0)*3.0)
-	weather_layer.draw_set_transform_matrix(inv*Transform2D(direction.angle(),center))
-	var shape := PackedVector2Array([Vector2(18,0),Vector2(-2,-13),Vector2(-2,-6),Vector2(-16,-6),Vector2(-16,6),Vector2(-2,6),Vector2(-2,13)])
+	if not guide_visible: return
+	var center := get_canvas_transform()*player.position+Vector2(0,32)
+	weather_layer.draw_set_transform_matrix(inv*Transform2D(guide_angle,center))
+	var shape := PackedVector2Array([Vector2(18,0),Vector2(-2,-10),Vector2(-2,-5),Vector2(-14,-5),Vector2(-14,5),Vector2(-2,5),Vector2(-2,10)])
 	weather_layer.draw_colored_polygon(shape,Color("ffcf52"))
 	shape.append(shape[0])
 	weather_layer.draw_polyline(shape,Color("102536"),3.0,true)
@@ -884,21 +939,38 @@ func _video_scene() -> void:
 	modal_body.add_child(slider)
 	_label("Kéo thanh đến cuối: vạch đỏ là điểm clip lan truyền bị cắt. Khung cuối thể hiện bản ghi kế tiếp lúc 21:04.",13,modal_body,Color("a9c4cc"))
 	var row := _row()
-	var next := _button("Đã xem hết · Kiểm chứng",func(): _quiz("video",func(): _advance("original",3);_close_modal()),row,true)
+	var next := _button("Đã xem hết · Kiểm chứng",func(): _witness_quiz("aoki",func(): _advance("original",3);_close_modal()),row,true)
 	next.disabled = true
 	slider.value_changed.connect(func(value:float): view.scrub = value;view.queue_redraw();next.disabled = value < 65)
 	_button("Xem gợi ý",func(): _toast("Kéo tiếp sau vạch đỏ. Sasaki làm gì trước khi rời đi?"),row)
 
-func _quiz(id: String, after: Callable) -> void:
+func _witness_quiz(witness_id: String, after: Callable, index: int = 0) -> void:
+	var questions: Array = Data.WITNESS_QUIZZES[witness_id]
+	while index < questions.size() and completed_quizzes.get(questions[index],false):
+		index += 1
+	if index >= questions.size():
+		after.call()
+		return
+	var next_index := index+1
+	_quiz(questions[index],func(): _witness_quiz(witness_id,after,next_index),witness_id,index+1)
+
+func _quiz(id: String, after: Callable, witness_id: String = "", number: int = 1) -> void:
 	var q: Dictionary = Data.QUIZZES[id]
-	_clear_modal("Kiểm chứng thông tin", "CÂU " + str(["video","screen","final"].find(id)+1) + "/3 · CHỈ CHỌN MỘT LẦN")
+	var witness_name: String = cast[witness_id].display_name if cast.has(witness_id) else "Kiểm chứng thông tin"
+	_clear_modal(witness_name, "CÂU " + str(number) + "/4 · TÌNH HUỐNG GIẢ ĐỊNH")
 	question_locked = true
-	_portrait("conan","“" + q.question + "”")
+	_portrait(witness_id if cast.has(witness_id) else "conan","“" + q.question + "”")
 	var feedback := _label("",17,modal_body,Color("c7d8d9"))
-	var row := _row()
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation",8)
+	modal_body.add_child(row)
+	var continuation := {"used":false}
 	var next := _button("Tiếp tục",func():
+		if continuation.used: return
+		continuation.used = true
 		question_locked = false
 		completed_quizzes[id] = true
+		_save_game()
 		after.call()
 	,modal_body,true)
 	next.visible = quiz_first.has(id)
@@ -907,7 +979,7 @@ func _quiz(id: String, after: Callable) -> void:
 		_text("Câu này đã được ghi nhận, không thể chọn lại.")
 		return
 	var state := {"answered": false}
-	var respond := func(value: bool):
+	var respond := func(value: int):
 		if state.answered: return
 		state.answered = true
 		var correct: bool = value == q.answer
@@ -918,22 +990,37 @@ func _quiz(id: String, after: Callable) -> void:
 		sound.play("clue" if correct else "wrong",-15)
 		_update_hud()
 		_save_game()
-		if _wrong_answers() >= 2:
-			_play_ending(false)
-			return
 		next.visible = true
-	_button("TIN THẬT",func(): respond.call(true),row).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button("TIN GIẢ",func(): respond.call(false),row).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in range(q.options.size()):
+		var choice := i
+		# A wrapped label lets full reasoning choices fit mobile landscape screens.
+		var option := _button("",func(): respond.call(choice),row)
+		var content := MarginContainer.new()
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_theme_constant_override("margin_left",14)
+		content.add_theme_constant_override("margin_right",14)
+		content.add_theme_constant_override("margin_top",10)
+		content.add_theme_constant_override("margin_bottom",10)
+		option.add_child(content)
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var label := Label.new()
+		label.text = ["A. ","B. ","C. "][i]+str(q.options[i])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size",16)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(label)
+		content.resized.connect(func(): option.custom_minimum_size.y = maxf(48,label.get_minimum_size().y+20))
+		option.set_meta("choice",i)
 
 func _wrong_answers() -> int:
 	var wrong := 0
-	for id in ["video","screen","final"]:
+	for id in Data.QUIZZES:
 		if quiz_first.has(id) and not quiz_first[id]: wrong += 1
 	return wrong
 
 func _correct_answers() -> int:
 	var correct := 0
-	for id in ["video","screen","final"]:
+	for id in Data.QUIZZES:
 		if quiz_first.get(id,false): correct += 1
 	return correct
 
@@ -944,7 +1031,7 @@ func _alibi_scene() -> void:
 	_clue_card("SASAKI · CỬA HÀNG TIỆN LỢI","21:03–21:09: xuất hiện liên tục tại quầy xử lý đơn lỗi. Không rời khỏi khung hình.")
 	_clue_card("AOKI · QUẦY TIỆM ẢNH","Cùng khoảng thời gian: phục vụ khách tại quầy. Chỉ chạy ra sau khi nghe tiếng kêu cứu.")
 	_clue_card("LỐI SAU NHÀ GA","21:04: bóng đen đi vào sau Takeda. 21:07: bóng đen chạy ra cùng vật màu nâu.")
-	_button("Ghi ngoại phạm đã kiểm chứng",func(): _advance("alibis",4);_close_modal(),_row(),true)
+	_button("Ghi ngoại phạm đã kiểm chứng",func(): _witness_quiz("sasaki",func(): _advance("alibis",4);_close_modal()),_row(),true)
 
 func _screenshot_scene() -> void:
 	_clear_modal("Một ảnh chụp có đủ không?", "MIZUNO REN · NGƯỜI CÓ CUỘC HẸN")
@@ -952,7 +1039,7 @@ func _screenshot_scene() -> void:
 	_clue_card("ẢNH MIZUNO ĐƯA RA","21:01 · ‘Tôi bận, không đến được.’ Không có dữ liệu gốc đi kèm ảnh.")
 	_clue_card("CUỘC TRÒ CHUYỆN TRÊN MÁY TAKEDA","Tin nhắn hẹn lúc 21:02 vẫn còn. Không tìm thấy tin nhắn hủy như ảnh chụp.")
 	_text("Một mâu thuẫn là đầu mối cần kiểm tra, chưa phải lý do để lập tức kết tội.")
-	_button("Đánh giá bằng chứng này",func(): _quiz("screen",func(): _advance("screenshot",5);_close_modal()),_row(),true)
+	_button("Đánh giá bằng chứng này",func(): _witness_quiz("mizuno",func(): _advance("screenshot",5);_close_modal()),_row(),true)
 
 func _route_scene() -> void:
 	_clear_modal("Nối hai góc camera", "NGÕ PHÍA ĐÔNG · SỰ KIỆN CHUNG")
@@ -1010,13 +1097,16 @@ func _deduction(_index: int) -> void:
 	if evidence.size() < 7:
 		_toast("Còn thiếu chứng cứ. Kiểm tra nhiệm vụ hiện tại.")
 		return
-	_clear_modal("Ghép lại sự thật", "BẢNG SUY LUẬN · CÂU HỎI CUỐI")
-	_portrait("conan","Bản camera gốc, ngoại phạm, đường chạy và vật chứng đều dẫn đến Mizuno. Nhưng nhóm còn một thử thách về cách sử dụng thông tin trong học tập.")
-	_text("Đúng ít nhất 2/3 câu: nhóm kịp chặn hung thủ. Sai từ 2 câu: những quyết định sai làm mất thời gian và hắn sẽ trốn thoát.")
-	_button("Câu hỏi cuối",func(): _quiz("final",func():
-		if _correct_answers() >= 2: _confrontation()
+	_clear_modal("Ghép lại sự thật", "BẢNG SUY LUẬN")
+	_portrait("conan","Bản camera gốc, ngoại phạm, đường chạy và vật chứng đều dẫn đến Mizuno. Nhóm đã trả lời bốn câu hỏi tại mỗi nhân chứng.")
+	_text("Đúng ít nhất 8/12 câu: nhóm kịp chặn hung thủ. Mỗi câu chỉ được chọn một lần.")
+	_button("Kết luận vụ án",func():
+		if completed_quizzes.size() < Data.TOTAL_QUESTIONS:
+			_toast("Hãy hoàn thành đủ 4 câu tại mỗi nhân chứng.")
+			return
+		if _correct_answers() >= Data.REQUIRED_CORRECT: _confrontation()
 		else: _play_ending(false)
-	),_row(),true)
+	,_row(),true)
 
 var chase_active := false
 var chase_time := 0.0
@@ -1117,7 +1207,7 @@ func _ending_update(delta: float) -> void:
 				3:
 					camera.position = player.position
 					camera.zoom = Vector2(1.8,1.8)
-					cut_caption.text = "KẾT TỐT · SỰ THẬT ĐƯỢC BẢO VỆ\nĐúng "+str(_correct_answers())+"/3 câu. Nhóm thám tử nhí đã tìm ra hung thủ."
+					cut_caption.text = "KẾT TỐT · SỰ THẬT ĐƯỢC BẢO VỆ\nĐúng "+str(_correct_answers())+"/12 câu. Nhóm thám tử nhí đã tìm ra hung thủ."
 		else:
 			match shot:
 				0:
@@ -1162,14 +1252,14 @@ func _ending_results() -> void:
 	var good := ending_outcome == "good"
 	_clear_modal("Sự thật được bảo vệ" if good else "Hung thủ đã trốn thoát", "KẾT TỐT" if good else "KẾT XẤU")
 	active_modal = "ending_result"
-	_label(str(_correct_answers())+" / 3 câu trả lời đúng",30,modal_body,Color("e5b97a"))
+	_label(str(_correct_answers())+" / 12 câu trả lời đúng",30,modal_body,Color("e5b97a"))
 	if good:
 		_portrait("conan","Mizuno đã bị bắt nhờ chuỗi camera, lối ra và chiếc túi được xác minh. Sasaki được minh oan; nhóm kịp ngăn những vụ án tiếp theo.")
 	else:
 		_portrait("conan","Chúng ta đã tin quá vội và để lỡ thời cơ. Hung thủ trốn thoát, tiếp tục gây án. Lần sau phải kiểm tra thông tin trước khi quyết định.")
 		if last_mistake != "": _clue_card("CÙNG RÚT KINH NGHIỆM",last_mistake)
-	_clue_card("KỸ NĂNG CHO ĐỜI SỐNG VÀ HỌC TẬP","Xem đủ ngữ cảnh trước khi chia sẻ • Không tiết lộ OTP • Dùng AI có kiểm chứng và trung thực.")
-	_text("Đúng ít nhất 2/3 câu để có kết tốt. Mỗi câu chỉ được chọn một lần.")
+	_clue_card("KỸ NĂNG CHO ĐỜI SỐNG VÀ HỌC TẬP","Đọc đủ ngữ cảnh • Kiểm tra nguồn độc lập • Phân biệt số lượng và tỷ lệ • Phản biện chính sách bằng chứng cứ • Bảo vệ dữ liệu cá nhân.")
+	_text("Đúng ít nhất 8/12 câu để có kết tốt. Mỗi câu chỉ được chọn một lần.")
 	var row := _row()
 	_button("Chơi lại vụ án",_begin_intro,row,true)
 	_button("Xem lại đoạn kết",func(): _play_ending(good),row)
@@ -1243,7 +1333,7 @@ func _pause_menu() -> void:
 
 func _save_game() -> void:
 	if tests_mode: return
-	var data := {"version":2,"phase":phase,"evidence":evidence,"quiz_first":quiz_first,"completed_quizzes":completed_quizzes,"solved":solved,"ending_outcome":ending_outcome,"last_mistake":last_mistake,"position":[player.position.x,player.position.y]}
+	var data := {"version":4,"phase":phase,"evidence":evidence,"quiz_first":quiz_first,"completed_quizzes":completed_quizzes,"solved":solved,"ending_outcome":ending_outcome,"last_mistake":last_mistake,"position":[player.position.x,player.position.y]}
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file: file.store_string(JSON.stringify(data))
 
@@ -1251,7 +1341,7 @@ func _load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH): return
 	var file := FileAccess.open(SAVE_PATH,FileAccess.READ)
 	var data = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary or int(data.get("version",0)) != 2:
+	if not data is Dictionary or int(data.get("version",0)) != 4:
 		_toast("Không đọc được bản lưu. Bạn có thể bắt đầu vụ án mới.")
 		return
 	phase = clampi(int(data.get("phase",0)),0,9)
@@ -1260,7 +1350,7 @@ func _load_game() -> void:
 		if Data.CLUES.has(clue_id) and clue_id not in evidence: evidence.append(clue_id)
 	quiz_first = data.get("quiz_first",{})
 	for old_id in quiz_first.keys():
-		if old_id not in ["video","screen","final"]: quiz_first.erase(old_id)
+		if not Data.QUIZZES.has(old_id): quiz_first.erase(old_id)
 	completed_quizzes = data.get("completed_quizzes",{})
 	solved = bool(data.get("solved",false))
 	ending_outcome = str(data.get("ending_outcome","good" if solved else ""))
@@ -1268,9 +1358,6 @@ func _load_game() -> void:
 	question_locked = false
 	if ending_outcome != "":
 		_play_ending(ending_outcome == "good")
-		return
-	if _wrong_answers() >= 2:
-		_play_ending(false)
 		return
 	cast.mizuno.visible = not solved
 	var p: Array = data.get("position",[738,449])
