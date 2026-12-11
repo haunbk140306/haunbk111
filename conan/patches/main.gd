@@ -1093,15 +1093,23 @@ func _open_cabinet(index: int) -> void:
 	_text("Động cơ giải thích vì sao hung thủ lấy túi. Chuỗi camera và vật chứng mới là cơ sở nối người áo đen với Mizuno.")
 	_button("Mang kết quả về bảng suy luận",func(): _advance("bag",8);_close_modal(),_row(),true)
 
+func _ending_rule_text() -> String:
+	return "Đúng %d–%d câu (sai tối đa %d): bắt được hung thủ. Đúng 0–%d câu (sai từ %d): hung thủ trốn thoát. Chỉ xét sau khi hoàn thành đủ %d câu." % [Data.REQUIRED_CORRECT,Data.TOTAL_QUESTIONS,Data.TOTAL_QUESTIONS-Data.REQUIRED_CORRECT,Data.REQUIRED_CORRECT-1,Data.TOTAL_QUESTIONS-Data.REQUIRED_CORRECT+1,Data.TOTAL_QUESTIONS]
+
+func _all_questions_completed() -> bool:
+	for id in Data.QUIZZES:
+		if not quiz_first.has(id) or not completed_quizzes.get(id,false): return false
+	return true
+
 func _deduction(_index: int) -> void:
 	if evidence.size() < 7:
 		_toast("Còn thiếu chứng cứ. Kiểm tra nhiệm vụ hiện tại.")
 		return
 	_clear_modal("Ghép lại sự thật", "BẢNG SUY LUẬN")
 	_portrait("conan","Bản camera gốc, ngoại phạm, đường chạy và vật chứng đều dẫn đến Mizuno. Nhóm đã trả lời bốn câu hỏi tại mỗi nhân chứng.")
-	_text("Đúng ít nhất 8/12 câu: nhóm kịp chặn hung thủ. Mỗi câu chỉ được chọn một lần.")
+	_text(_ending_rule_text())
 	_button("Kết luận vụ án",func():
-		if completed_quizzes.size() < Data.TOTAL_QUESTIONS:
+		if not _all_questions_completed():
 			_toast("Hãy hoàn thành đủ 4 câu tại mỗi nhân chứng.")
 			return
 		if _correct_answers() >= Data.REQUIRED_CORRECT: _confrontation()
@@ -1252,14 +1260,17 @@ func _ending_results() -> void:
 	var good := ending_outcome == "good"
 	_clear_modal("Sự thật được bảo vệ" if good else "Hung thủ đã trốn thoát", "KẾT TỐT" if good else "KẾT XẤU")
 	active_modal = "ending_result"
-	_label(str(_correct_answers())+" / 12 câu trả lời đúng",30,modal_body,Color("e5b97a"))
+	var correct := _correct_answers()
+	var wrong := _wrong_answers()
+	_label("Đúng %d/%d · Sai %d/%d" % [correct,Data.TOTAL_QUESTIONS,wrong,Data.TOTAL_QUESTIONS],30,modal_body,Color("e5b97a"))
+	_text("Tỷ lệ đúng: %.1f%%" % (100.0*correct/Data.TOTAL_QUESTIONS))
 	if good:
 		_portrait("conan","Mizuno đã bị bắt nhờ chuỗi camera, lối ra và chiếc túi được xác minh. Sasaki được minh oan; nhóm kịp ngăn những vụ án tiếp theo.")
 	else:
 		_portrait("conan","Chúng ta đã tin quá vội và để lỡ thời cơ. Hung thủ trốn thoát, tiếp tục gây án. Lần sau phải kiểm tra thông tin trước khi quyết định.")
 		if last_mistake != "": _clue_card("CÙNG RÚT KINH NGHIỆM",last_mistake)
 	_clue_card("KỸ NĂNG CHO ĐỜI SỐNG VÀ HỌC TẬP","Đọc đủ ngữ cảnh • Kiểm tra nguồn độc lập • Phân biệt số lượng và tỷ lệ • Phản biện chính sách bằng chứng cứ • Bảo vệ dữ liệu cá nhân.")
-	_text("Đúng ít nhất 8/12 câu để có kết tốt. Mỗi câu chỉ được chọn một lần.")
+	_text(_ending_rule_text()+" Mỗi câu chỉ được chọn một lần.")
 	var row := _row()
 	_button("Chơi lại vụ án",_begin_intro,row,true)
 	_button("Xem lại đoạn kết",func(): _play_ending(good),row)

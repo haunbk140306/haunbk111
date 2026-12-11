@@ -190,7 +190,7 @@ func run() -> void:
 	check(game._correct_answers() == 11,"All twelve first-attempt answers counted")
 	await snap("Conan_Godot_Ket_Qua")
 	# Complete all interviews even with wrong answers; score is evaluated at deduction.
-	for correct_count in [7,8]:
+	for correct_count in range(13):
 		game._begin_intro()
 		game._end_intro()
 		var answered := 0
@@ -206,13 +206,27 @@ func run() -> void:
 		game.evidence.assign(game.Data.CLUES.keys())
 		game._deduction(0)
 		press("Kết luận vụ án")
-		if correct_count == 7:
-			check(game.ending_outcome == "bad" and game.ending_running,"Seven out of twelve loses")
+		if correct_count < game.Data.REQUIRED_CORRECT:
+			check(game.ending_outcome == "bad" and game.ending_running,"Score %d/12 gives bad ending" % correct_count)
 			game._ending_update(7.0)
 			check(game.ending_shot == 2,"Bad cinematic reaches new-crimes shot")
 			game._ending_update(7.0)
 		else:
-			check(find_button(game.modal_body,"Đuổi theo Mizuno") != null,"Eight out of twelve unlocks confrontation")
+			check(find_button(game.modal_body,"Đuổi theo Mizuno") != null,"Score %d/12 unlocks good ending chase" % correct_count)
+	# Even a passing score cannot finish the investigation with unanswered questions.
+	game._begin_intro()
+	game._end_intro()
+	game.evidence.assign(game.Data.CLUES.keys())
+	var partial := 0
+	for id in game.Data.QUIZZES:
+		if partial >= 8: break
+		game.quiz_first[id] = true
+		game.completed_quizzes[id] = true
+		partial += 1
+	game._deduction(0)
+	press("Kết luận vụ án")
+	check(not game.ending_running and game.ending_outcome == "","Eight correct answers still require completing all twelve")
+	check(find_button(game.modal_body,"Đuổi theo Mizuno") == null,"Incomplete interviews cannot unlock chase")
 	# Restart removes the terminal state and previous answer records.
 	game._begin_intro()
 	game._end_intro()
