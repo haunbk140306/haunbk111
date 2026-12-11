@@ -17,6 +17,8 @@ var cast: Dictionary = {}
 var ui: CanvasLayer
 var hud: Control
 var overlay: ColorRect
+var modal_panel: PanelContainer
+var modal_scroller: ScrollContainer
 var modal_body: VBoxContainer
 var toast_label: Label
 var objective_label: Label
@@ -306,10 +308,12 @@ func _build_ui() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := PanelContainer.new()
+	modal_panel = panel
 	panel.custom_minimum_size = Vector2(900,0)
 	panel.add_theme_stylebox_override("panel",_style(Color("122e3c"),Color("526e77"),18))
 	center.add_child(panel)
 	var scroller := ScrollContainer.new()
+	modal_scroller = scroller
 	scroller.custom_minimum_size = Vector2(900,550)
 	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroller)
@@ -356,6 +360,10 @@ func _build_ui() -> void:
 	ui.add_child(screen_flash)
 
 func _clear_modal(title_text: String, eyebrow: String = "HỒ SƠ ĐIỀU TRA") -> void:
+	modal_panel.custom_minimum_size = Vector2(900,0)
+	modal_scroller.custom_minimum_size = Vector2(900,550)
+	modal_body.custom_minimum_size = Vector2(846,0)
+	modal_scroller.scroll_vertical = 0
 	for child in modal_body.get_children():
 		modal_body.remove_child(child)
 		child.queue_free()
@@ -958,6 +966,9 @@ func _quiz(id: String, after: Callable, witness_id: String = "", number: int = 1
 	var q: Dictionary = Data.QUIZZES[id]
 	var witness_name: String = cast[witness_id].display_name if cast.has(witness_id) else "Kiểm chứng thông tin"
 	_clear_modal(witness_name, "CÂU " + str(number) + "/4 · TÌNH HUỐNG GIẢ ĐỊNH")
+	modal_panel.custom_minimum_size = Vector2(760,0)
+	modal_scroller.custom_minimum_size = Vector2(760,450)
+	modal_body.custom_minimum_size = Vector2(706,0)
 	question_locked = true
 	_portrait(witness_id if cast.has(witness_id) else "conan","“" + q.question + "”")
 	var feedback := _label("",17,modal_body,Color("c7d8d9"))
@@ -993,24 +1004,28 @@ func _quiz(id: String, after: Callable, witness_id: String = "", number: int = 1
 		next.visible = true
 	for i in range(q.options.size()):
 		var choice := i
-		# A wrapped label lets full reasoning choices fit mobile landscape screens.
 		var option := _button("",func(): respond.call(choice),row)
-		var content := MarginContainer.new()
-		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_theme_constant_override("margin_left",14)
-		content.add_theme_constant_override("margin_right",14)
-		content.add_theme_constant_override("margin_top",10)
-		content.add_theme_constant_override("margin_bottom",10)
-		option.add_child(content)
-		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		option.set_meta("choice",i)
 		var label := Label.new()
 		label.text = ["A. ","B. ","C. "][i]+str(q.options[i])
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_font_size_override("font_size",16)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(label)
-		content.resized.connect(func(): option.custom_minimum_size.y = maxf(48,label.get_minimum_size().y+20))
-		option.set_meta("choice",i)
+		option.add_child(label)
+		option.resized.connect(func(): _size_quiz_option(option,label))
+		label.minimum_size_changed.connect(func(): _size_quiz_option.call_deferred(option,label))
+		_size_quiz_option.call_deferred(option,label)
+
+func _size_quiz_option(option: Button, label: Label) -> void:
+	if not is_instance_valid(option) or not is_instance_valid(label): return
+	# Measure at the actual button width; do not feed a container's height back
+	# into its parent's minimum size during the first layout at zero width.
+	var width := maxf(80.0,option.size.x-28.0)
+	label.size.x = width
+	var height := label.get_minimum_size().y
+	option.custom_minimum_size.y = maxf(44.0,height+16.0)
+	label.position = Vector2(14,8)
+	label.size.y = height
 
 func _wrong_answers() -> int:
 	var wrong := 0

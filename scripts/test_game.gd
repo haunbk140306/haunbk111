@@ -136,6 +136,18 @@ func run() -> void:
 			check(game.Data.QUIZZES[id].options.size() == 3,"Three reasoning alternatives")
 			question_ids[id] = true
 	check(question_ids.size() == 12,"Twelve unique questions")
+	# Let layout settle: text choices must stay compact even after many frames.
+	for id in game.Data.QUIZZES:
+		game._quiz(id,func(): game._close_modal(),"aoki")
+		for frame in range(8): await process_frame
+		check(game.modal_panel.size.x <= 820,"Question dialog stays compact")
+		check(game.modal_panel.size.y <= 540,"Question dialog leaves the city visible")
+		for choice in range(3):
+			var option := find_choice(game.modal_body,choice)
+			check(option.size.y >= 44 and option.size.y <= 110,"Answer height follows its text")
+			var label: Label = option.get_child(0)
+			check(label.get_minimum_size().y+16 <= option.size.y+1,"Answer text fits without clipping")
+		check(game.modal_scroller.scroll_vertical == 0,"New question opens at top")
 	game._witness_quiz("aoki",func(): game._advance("original",3);game._close_modal())
 	check(not find_button(game.modal_body,"Tiếp tục").visible,"Cannot proceed before answering")
 	choose(0)
