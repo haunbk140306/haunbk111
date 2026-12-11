@@ -1,0 +1,37 @@
+{
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "-5%",
+  "provider": "Microsoft Edge online text-to-speech",
+  "tool": "edge-tts",
+  "source": "https://github.com/rany2/edge-tts",
+  "description": "Giọng tổng hợp tiếng Việt; lời dẫn bằng chứng hư cấu do nhóm biên soạn.",
+  "tracks": {
+    "briefing": "Một đoạn video ngắn đang khiến mọi người nghi ngờ Sa sa ki. Nhưng video chưa quay được vụ án. Hãy tới ngõ sau nhà ga, kiểm tra chiếc điện thoại rơi. Cảnh sát đã giữ vật chứng gốc; nhóm thám tử chỉ xem các bản sao đã được kiểm tra.",
+    "appointment": "Bằng chứng thứ nhất: cuộc hẹn lúc hai mươi mốt giờ hai phút. Ta kê đa nhắn: Tôi đến lối sau nhà ga rồi. Tôi mang túi nâu. Mi du nô trả lời: Đợi tôi một chút. Chiếc điện thoại đã rơi ở đây, nhưng chiếc túi không còn. Cuộc hẹn là đầu mối để kiểm tra, chưa chứng minh ai gây án.",
+    "original": "Bằng chứng camera gốc tại tiệm A ô ki. Đoạn video trên mạng đã bị cắt ngắn. Trong bản đầy đủ, Sa sa ki hỏi địa chỉ, được Ta kê đa chỉ sang tòa bên cạnh rồi rời đi. Sau đó Ta kê đa đợi một người mặc áo khoác tối màu. Camera không nhìn thấy góc xảy ra vụ án. Hãy kéo thanh xem đến cuối để đối chiếu, rồi chọn nút kiểm chứng.",
+    "alibis": "Bằng chứng ngoại phạm. Cảnh sát đã đối chiếu thời gian của các camera. Từ hai mươi mốt giờ ba phút đến hai mươi mốt giờ chín phút, Sa sa ki có mặt liên tục tại quầy cửa hàng. Cũng trong khoảng đó, A ô ki phục vụ khách tại tiệm ảnh. Camera ngõ ghi người áo đen đi vào lúc hai mươi mốt giờ bốn phút, rồi chạy ra lúc hai mươi mốt giờ bảy phút, mang theo một vật màu nâu.",
+    "screenshot": "Bằng chứng ảnh tin nhắn. Mi du nô nói đã hủy cuộc hẹn và đưa ảnh chụp tin: Tôi bận, không đến được, lúc hai mươi mốt giờ một phút. Nhưng trên điện thoại của Ta kê đa, cảnh sát không tìm thấy tin hủy như trong ảnh. Tin hẹn lúc hai mươi mốt giờ hai phút vẫn còn. Đây là mâu thuẫn cần kiểm tra thêm, chưa đủ để tự kết luận ảnh đã bị sửa.",
+    "route_intro": "Hai camera ở đầu ngõ không chạy cùng giờ. Muốn nối đúng hai đoạn ghi, hãy tìm một sự kiện xuất hiện ở cả hai góc máy. Cùng chiếc xe vệ sinh đi qua là dấu mốc để đối chiếu, không chỉ dựa vào giờ đang hiển thị.",
+    "route": "Bằng chứng đường chạy. Sau khi đối chiếu bằng cùng chiếc xe vệ sinh, hai đoạn camera cho thấy người áo đen mang túi nâu vào nhà xe. Mi du nô bước ra sau đó, không còn áo khoác và chiếc túi. Bản ghi liên tục không cho thấy ai khác đi qua cửa. Vẫn cần kiểm tra nhà xe có lối thoát nào khác hay không.",
+    "exit": "Bằng chứng về lối ra nhà xe. Cảnh sát kiểm tra cửa sau: dấu niêm phong cũ còn nguyên, cửa không sử dụng được. Cửa sổ có song cố định. Camera cửa chính ghi liên tục; trước khi người áo đen đi vào, nhà xe không có người. Từ lúc người đó vào đến khi Mi du nô bước ra, không ai khác đi qua cửa. Hãy tiếp tục tìm chiếc túi.",
+    "garage_intro": "Bên trong nhà xe có ba dãy tủ. Tủ trái phủ bụi đều. Tủ giữa có ổ khóa gỉ cũ. Tủ phải có vệt nước mới kéo tới chân tủ, và bụi trên tay nắm vừa bị lau mất. Hãy chọn tủ cần kiểm tra. Có thể kiểm tra lại nếu chưa tìm thấy đồ.",
+    "bag": "Bằng chứng chiếc túi. Cảnh sát tìm thấy túi nâu của Ta kê đa, một áo khoác tối màu và tài liệu điều tra trong tủ bên phải. Đồ bên trong được xác nhận thuộc về nạn nhân. Tài liệu liên quan tài khoản từ thiện giả mà Mi du nô phụ trách nội dung. Động cơ là một phần lời giải; cần ghép với camera, lối ra và vật chứng để xác định hành trình.",
+    "deduction": "Nhóm đã kiểm tra camera gốc, ngoại phạm, đường chạy, lối ra và chiếc túi. Các bằng chứng cùng dẫn đến Mi du nô. Hãy hoàn thành đủ mười hai câu hỏi rồi kết luận vụ án. Đúng từ tám câu trở lên, nhóm có cơ hội chặn bắt hung thủ. Đúng từ không đến bảy câu, hung thủ sẽ trốn thoát.",
+    "case_intro": "Trước khi bắt đầu, hãy làm quen với những người trong vụ án. Nạn nhân là Ta kê đa Na ô ki, người mang chiếc túi nâu tới cuộc hẹn ở ngõ sau nhà ga. Nhân chứng thứ nhất, A ô ki Mi sa ki, chủ tiệm ảnh, giữ bản camera gốc. Nhân chứng thứ hai, Sa sa ki Yu ta, là người giao hàng xuất hiện trong video đang được chia sẻ. Nhân chứng thứ ba, Mi du nô Ren, là cộng tác viên có cuộc hẹn với Ta kê đa. Mỗi nhân chứng có bốn câu hỏi. Hãy kiểm tra bằng chứng trước khi kết luận ai là hung thủ."
+  },
+  "sha256": {
+    "briefing": "d2ee0633674ce6d8796bdbf10fd5f06b32b36ddd8eb23505c4dd598489ba8292",
+    "appointment": "1e8832da73b69188119bfbc208dc4c5225f860a710f4ed786af3a03adb396657",
+    "original": "dab73352a1ef5f27ac9b32ef3f863e8fdbe84fb557ba22f0d475065a2c01ac5e",
+    "alibis": "956855a4dcbdaeb579d4941dd790f1b977221d26d5abe30f76ea01bb6dc2672b",
+    "screenshot": "d4a9dca8d3b189b3b05502ccf4bb126c0e19cd2f6a0d8c9bd5483d21c6dfe372",
+    "route_intro": "70e5905ca169b6c25ac74761591c8ef969c38c61b423842cfbf3f54cd6ac6959",
+    "route": "bebe2c7045e11f60c60d411f32b5a209cc8f3b9dea49fcb4b7ffbbf67f16389c",
+    "exit": "76f56ab67ea9b4639bc1a86fd0c2895ddc32dfff030f532675cf97778ccafa01",
+    "garage_intro": "ef0f712914845a844dd10d02e9edfd2c3660a8b4be099e8a682f36efa6945f8e",
+    "bag": "3ebbe8a7fc6896119355218235d2b6dc870fb1fde399976dad899f6961c9959e",
+    "deduction": "30f0dc0d23457c0b209bd45f3b7556b01166be6f7b2e1ade3ef526e1c401eb04",
+    "case_intro": "f267d5b0df68a8f38c150b381d9b7d41e81777ec5e98acd31272bd16a87522db"
+  },
+  "tool_version": "7.4.2"
+}

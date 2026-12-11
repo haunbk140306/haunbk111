@@ -39,6 +39,8 @@ def patch_pack(root):
     files['assets/ayumi.webp'] = (root / 'conan/patches/ayumi.webp').read_bytes()
     files['assets/town.webp'] = (root / 'conan/patches/town.webp').read_bytes()
     files['assets/yusaku.webp'] = (root / 'conan/patches/yusaku.webp').read_bytes()
+    for clip in sorted((root / 'conan/patches/narration').glob('*.mp3')):
+        files['assets/narration/' + clip.name] = clip.read_bytes()
     output = bytearray(original[:base])
     entries = []
     for path, data in sorted(files.items()):

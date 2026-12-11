@@ -34,124 +34,124 @@ const TOTAL_QUESTIONS := 12
 const REQUIRED_CORRECT := 8
 const QUIZZES := {
 	"camera_gap": {
-		"question": "Trong một tọa đàm giả định tại Học viện Phụ nữ Việt Nam, diễn giả nói: “Nếu chỉ tăng số nữ lãnh đạo mà bỏ qua điều kiện tham gia thì chưa thể coi là đạt bình đẳng thực chất.” Clip 8 giây chỉ giữ đoạn “tăng số nữ lãnh đạo… chưa thể coi là đạt bình đẳng”, kèm tiêu đề “Diễn giả phản đối nữ giới lãnh đạo”. Kết luận nào có cơ sở nhất?",
+		"question": "Nhóm lớp đăng tin Học viện sắp có học bổng, nhưng không ghi nguồn. Em nên làm gì?",
 		"options": [
-			"Clip chứng minh diễn giả muốn giảm số nữ lãnh đạo.",
-			"Tiêu đề đã biến nhận xét về điều kiện đạt bình đẳng thành lập trường phản đối nữ lãnh đạo.",
-			"Chỉ cần khôi phục nguyên câu là chứng minh mọi quan điểm khác của diễn giả đều đúng."
+			"Đăng ký ngay theo đường link trong nhóm.",
+			"Kiểm tra trên trang chính thức của Học viện.",
+			"Chia sẻ trước để bạn bè khỏi bỏ lỡ."
 		],
 		"answer": 1,
-		"explain": "Câu đầy đủ không phủ nhận việc tăng sự tham gia của phụ nữ; nó nói số lượng chưa phải điều kiện đủ. Có thể bác cách diễn giải của tiêu đề mà không mặc nhiên xác nhận mọi ý kiến khác của diễn giả."
+		"explain": "Tin trong nhóm lớp vẫn cần kiểm tra lại. Hãy xem thông báo chính thức hoặc hỏi bộ phận phụ trách."
 	},
 	"old_photo": {
-		"question": "Một nhóm sinh viên nhận ảnh văn bản có logo Học viện Phụ nữ Việt Nam, ghi “DỰ THẢO phương án học bổng”, chưa có ngày áp dụng. Bài đăng đi kèm khẳng định: “Từ tháng sau, mọi sinh viên nữ đều được miễn học phí.” Chọn phát biểu SAI.",
+		"question": "Một ảnh chụp từ năm ngoái được đăng lại để nói về sự kiện hôm nay. Nhận định nào SAI?",
 		"options": [
-			"Chữ “dự thảo” cho biết chính sách trong ảnh đã có hiệu lực với toàn bộ sinh viên.",
-			"Logo và ảnh văn bản chưa đủ xác thực nguồn hoặc hiệu lực của nội dung.",
-			"Cần đối chiếu văn bản hoàn chỉnh và thông báo chính thức về đối tượng, điều kiện, thời điểm áp dụng."
+			"Ảnh cũ đủ chứng minh sự kiện hôm nay.",
+			"Cần kiểm tra thời gian chụp ảnh.",
+			"Ảnh thật vẫn có thể bị dùng sai chuyện."
 		],
 		"answer": 0,
-		"explain": "Dự thảo là phương án đang được đề xuất, không tự chứng minh đã được thông qua. Học bổng cũng không đồng nghĩa mọi sinh viên được miễn học phí. Tình huống này không mô tả chính sách thực tế của Học viện."
+		"explain": "Ảnh có thể là thật nhưng được dùng để kể sai sự việc. Cần kiểm tra cả thời gian và nội dung đi kèm."
 	},
 	"shared_source": {
-		"question": "Trong một tình huống giả định, ba trang cộng đồng nói một câu lạc bộ sinh viên tại Học viện dùng quỹ sai mục đích. Cả ba đều dẫn lại một tài khoản ẩn danh; chưa công bố sổ quỹ, chứng từ hay phản hồi của câu lạc bộ. Đánh giá nào hợp lý nhất?",
+		"question": "Ba trang mạng cùng đăng một tin, nhưng đều chép từ một người. Điều đó cho biết gì?",
 		"options": [
-			"Ba bài đăng là ba nguồn xác minh độc lập, đủ kết luận câu lạc bộ sai phạm.",
-			"Nguồn ẩn danh thì nội dung chắc chắn sai, không cần kiểm tra nữa.",
-			"Đây vẫn chủ yếu là một cáo buộc; cần đối chiếu hồ sơ và nguồn độc lập trước khi kết luận."
+			"Đã có ba nguồn xác nhận riêng.",
+			"Tin đó chắc chắn sai.",
+			"Chưa có ba nguồn kiểm tra độc lập."
 		],
 		"answer": 2,
-		"explain": "Nhiều nơi đăng lại một lời cáo buộc không tạo ra nhiều bằng chứng độc lập. Nguồn ẩn danh không tự chứng minh thật hoặc giả; thiếu hồ sơ cũng chưa chứng minh có sai phạm."
+		"explain": "Nhiều trang chép lại một tin không có nghĩa là tin đã được kiểm tra nhiều lần."
 	},
 	"cropped_chart": {
-		"question": "Một khảo sát giả định tại Học viện ghi nhận 40/100 sinh viên được hỏi đăng ký hoạt động cộng đồng đầu kỳ và 45/100 cuối kỳ. Bài truyền thông viết “Tỷ lệ tham gia tăng 5%, nhờ chiến dịch nên ý thức chính trị của toàn bộ sinh viên đã cải thiện”. Nhận xét nào chính xác nhất?",
+		"question": "AI viết bài và đưa ra một đường dẫn tài liệu. Khi mở ra, tài liệu không nói điều AI đã viết. Em nên làm gì?",
 		"options": [
-			"Tỷ lệ tăng 5 điểm phần trăm, tương đương tăng tương đối 12,5%; số liệu này chưa chứng minh nguyên nhân hay ý thức của toàn bộ sinh viên.",
-			"Tăng từ 40% lên 45% chính là tăng tương đối 5%, nên toàn bộ kết luận đã được chứng minh.",
-			"Chỉ cần có 100 người trả lời là có thể khẳng định ý thức chính trị của mọi sinh viên."
+			"Tìm nguồn khác có nội dung phù hợp để kiểm tra.",
+			"Giữ nguyên vì AI đã ghi đường dẫn.",
+			"Chỉ bỏ đường dẫn, vẫn dùng thông tin đó."
 		],
 		"answer": 0,
-		"explain": "45%−40% = 5 điểm phần trăm; mức tăng tương đối là 5/40 = 12,5%. Đăng ký hoạt động không trực tiếp đo ý thức chính trị, và so sánh trước–sau chưa tách được tác động của chiến dịch."
+		"explain": "Có đường dẫn chưa chắc đã có bằng chứng. Nguồn phải thực sự hỗ trợ thông tin được nêu."
 	},
 	"causal_claim": {
-		"question": "Một địa phương giả định vừa mở lớp kỹ năng số cho phụ nữ vừa nâng cấp mạng và tăng số điểm hỗ trợ việc làm. Sau đó tỷ lệ phụ nữ có việc làm tăng. Bài đăng nói “100% mức tăng là nhờ lớp kỹ năng số”. Dữ liệu bổ sung nào giúp đánh giá khẳng định này tốt nhất?",
+		"question": "Một bài đăng nói chính sách hỗ trợ sinh viên đã thay đổi, nhưng không dẫn thông báo. Cách kiểm tra nào tốt nhất?",
 		"options": [
-			"Lời kể của một học viên thành công, được chính đơn vị tổ chức lựa chọn.",
-			"Dữ liệu trước–sau ở nhóm tương đồng không học lớp, cùng thông tin về thay đổi hạ tầng và cơ hội việc làm.",
-			"Số lượt thích bài đăng và số ảnh chụp tại lễ khai giảng."
+			"Đọc phần bình luận đông người nhất.",
+			"Tìm thông báo của cơ quan có trách nhiệm.",
+			"Tin người đăng vì họ có nhiều người theo dõi."
 		],
 		"answer": 1,
-		"explain": "Nhiều thay đổi diễn ra đồng thời nên chưa thể quy toàn bộ kết quả cho lớp học. Nhóm so sánh tương đồng giúp kiểm tra các giải thích khác; vẫn phải xem cách chọn nhóm và các khác biệt ban đầu."
+		"explain": "Thông tin về chính sách cần đối chiếu với cơ quan ban hành và thời điểm áp dụng."
 	},
 	"discount_anchor": {
-		"question": "Một infographic giả định ghi nữ giới giữ 30/100 vị trí lãnh đạo năm trước và 40/200 vị trí năm nay, rồi kết luận “Số nữ lãnh đạo tăng nên tỷ lệ đại diện nữ cũng tăng”. Chọn phát biểu SAI.",
+		"question": "Khi chọn nhóm trưởng trong lớp, ý kiến nào thể hiện sự phân biệt giới?",
 		"options": [
-			"Số vị trí do nữ giới đảm nhiệm tăng từ 30 lên 40.",
-			"Tỷ lệ đại diện nữ giảm từ 30% xuống 20%.",
-			"Tỷ lệ đại diện nữ tăng vì số nữ lãnh đạo tăng thêm 10 người."
+			"Chọn người biết sắp xếp công việc.",
+			"Chọn người được các thành viên tin tưởng.",
+			"Chỉ chọn nam vì nam luôn lãnh đạo tốt hơn."
 		],
 		"answer": 2,
-		"explain": "Phải xét cả tử số và mẫu số. Số lượng tăng nhưng tổng số vị trí tăng nhanh hơn, khiến tỷ lệ giảm. Các con số riêng này chưa đủ đánh giá mọi mặt của bình đẳng giới."
+		"explain": "Khả năng lãnh đạo không được quyết định chỉ bằng giới tính. Nên xét năng lực và trách nhiệm của từng người."
 	},
 	"selection_bias": {
-		"question": "Một tài khoản mở bình chọn về chính sách xã hội trong nhóm vốn thường phản đối chính sách đó. Có 900/1.000 người tự nguyện trả lời “không đồng ý”. Bài đăng kết luận “90% người dân cả nước phản đối”. Lỗ hổng quan trọng nhất là gì?",
+		"question": "Một lớp có 20 bạn thích hoạt động tình nguyện. Có thể kết luận mọi sinh viên Học viện đều thích không?",
 		"options": [
-			"Cách chọn nhóm và việc tự nguyện trả lời có thể khiến mẫu không đại diện cho người dân cả nước.",
-			"Khảo sát đủ 1.000 người thì tự động đại diện cho cả nước, bất kể lấy mẫu thế nào.",
-			"Còn 100 người không phản đối nên kết quả 900/1.000 chắc chắn bị bịa."
+			"Chưa thể, vì mới hỏi một lớp.",
+			"Có, vì các bạn cùng một trường.",
+			"Có, vì 20 người là đủ đại diện."
 		],
 		"answer": 0,
-		"explain": "Tỷ lệ 90% chỉ mô tả người đã tham gia bình chọn. Nhóm có khuynh hướng sẵn và người tự chọn tham gia có thể tạo lệch mẫu; tăng số người không tự loại bỏ lệch đó."
+		"explain": "Ý kiến của một lớp chưa đại diện cho toàn bộ sinh viên. Cần tìm hiểu thêm ở các nhóm khác."
 	},
 	"voice_clone": {
-		"question": "Trước một buổi thảo luận chính sách của sinh viên, một đoạn âm thanh có giọng giống cán bộ trường lan truyền, kêu gọi tẩy chay một hoạt động. Chưa có bản gốc; người đăng nói “tôi nhận từ người quen”. Cách xử lý nào có cơ sở nhất?",
+		"question": "Em nhận cuộc gọi có giọng giống bạn mình, yêu cầu chuyển tiền gấp. Em nên làm gì trước?",
 		"options": [
-			"Giọng giống người thật và được chia sẻ nhiều thì đủ xác nhận là lời phát biểu thật.",
-			"Tìm bản ghi đầy đủ, xác minh qua đầu mối đã biết và đối chiếu phản hồi; chưa gán lời nói cho cá nhân khi thiếu căn cứ.",
-			"Vì có công nghệ giả giọng nên mọi đoạn ghi âm liên quan chính trị đều là giả."
+			"Chuyển ngay vì đã nhận ra giọng.",
+			"Gọi lại qua số quen thuộc để kiểm tra.",
+			"Chuyển một ít để thử xem có đúng không."
 		],
 		"answer": 1,
-		"explain": "Giọng giống và mức độ lan truyền chưa xác thực nguồn. Khả năng giả giọng cũng không chứng minh đoạn này là giả. Cần kiểm tra nguồn gốc, ngữ cảnh và thông tin xác nhận độc lập."
+		"explain": "Giọng nói có thể bị giả. Hãy chủ động liên hệ qua kênh đã biết trước khi chuyển tiền."
 	},
 	"charity_accounts": {
-		"question": "Một nhóm mạng xã hội kêu gọi hỗ trợ phụ nữ vùng lũ, báo đã thu 100 triệu đồng. Họ đưa hóa đơn mua hàng 60 triệu nhưng chưa có sao kê đầy đủ hay biên bản bàn giao. Kết luận nào có cơ sở nhất?",
+		"question": "Một nhóm quyên góp hỗ trợ phụ nữ vùng lũ chỉ đăng ảnh trao quà. Muốn biết tiền được dùng thế nào, em nên xem thêm gì?",
 		"options": [
-			"40 triệu còn lại chắc chắn đã bị chiếm đoạt.",
-			"Một hóa đơn thật là đủ chứng minh toàn bộ 100 triệu đã đến người cần hỗ trợ.",
-			"Chưa đối chiếu đủ dòng tiền và việc bàn giao; cần thêm hồ sơ trước khi kết luận."
+			"Số lượt thích của bài đăng.",
+			"Số người nổi tiếng chia sẻ.",
+			"Bảng thu chi và thông tin bàn giao."
 		],
 		"answer": 2,
-		"explain": "Hóa đơn, dòng tiền và việc bàn giao trả lời những câu hỏi khác nhau. Thiếu hồ sơ chưa chứng minh chiếm đoạt, nhưng cũng chưa đủ bảo đảm toàn bộ khoản quyên góp đã được dùng đúng."
+		"explain": "Ảnh trao quà chưa cho biết đầy đủ số tiền đã nhận và đã chi. Cần đối chiếu thêm hồ sơ."
 	},
 	"otp_reverse": {
-		"question": "Một trang Facebook tự nhận hỗ trợ sinh viên Học viện gửi đường dẫn đăng ký học bổng. Trang có HTTPS, logo trường, biết đúng tên em và yêu cầu OTP ngân hàng để “xác minh người nhận”. Chọn phát biểu SAI.",
+		"question": "Trang đăng ký học bổng yêu cầu mã OTP ngân hàng. Cách xử lý nào SAI?",
 		"options": [
-			"Đúng tên và logo chưa chứng minh người gửi thuộc nhà trường.",
-			"HTTPS cùng thông tin cá nhân chính xác đủ bảo đảm an toàn để cung cấp OTP ngân hàng.",
-			"Nên kiểm tra qua đầu mối chính thức đã biết, thay vì chỉ dùng số điện thoại do trang đó cung cấp."
+			"Dừng lại và hỏi nguồn chính thức.",
+			"Gửi OTP vì trang có logo Học viện.",
+			"Giữ kín OTP và mật khẩu."
 		],
 		"answer": 1,
-		"explain": "HTTPS bảo vệ kết nối tới một trang, không chứng minh danh tính người vận hành. Tên và logo có thể bị sao chép hoặc thu thập. Không cung cấp OTP ngân hàng để nhận học bổng."
+		"explain": "Logo có thể bị sao chép. Không cung cấp OTP ngân hàng để đăng ký hoặc nhận học bổng."
 	},
 	"message_gap": {
-		"question": "Trong tranh luận về một chính sách hỗ trợ phụ nữ, tài khoản A nói: “Báo cáo chưa tách tác động của chính sách khỏi thay đổi kinh tế.” Tài khoản B đáp: “Ai nghi ngờ báo cáo này đều chống quyền lợi phụ nữ.” Đánh giá nào hợp lý nhất?",
+		"question": "Một bạn góp ý rằng chính sách hỗ trợ phụ nữ còn điểm chưa rõ. Nên phản hồi thế nào?",
 		"options": [
-			"B chưa trả lời vấn đề về bằng chứng; phê bình cách đánh giá chính sách không tự đồng nghĩa phản đối mục tiêu hỗ trợ phụ nữ.",
-			"B đã chứng minh báo cáo đúng bằng cách xác định động cơ của người phản biện.",
-			"Vì B công kích A nên mọi số liệu trong báo cáo chắc chắn sai."
+			"Trao đổi về điểm chưa rõ bằng thông tin cụ thể.",
+			"Nói bạn ấy phản đối quyền lợi phụ nữ.",
+			"Đăng tên bạn ấy để mọi người chỉ trích."
 		],
 		"answer": 0,
-		"explain": "Gán động cơ không giải quyết câu hỏi về quan hệ nhân quả. Cũng không được kết luận báo cáo sai chỉ vì người bảo vệ nó lập luận kém; phải kiểm tra số liệu và phương pháp riêng."
+		"explain": "Góp ý một chính sách không tự có nghĩa là phản đối phụ nữ. Hãy bàn vào nội dung và bằng chứng."
 	},
 	"citation_check": {
-		"question": "Một bài do AI viết cho thảo luận về bình đẳng giới trích “nghiên cứu 2.000 nữ sinh, kết quả tăng 30%”. Đường dẫn lại mở một bài chỉ khảo sát 40 sinh viên, không nêu con số 30%. Cách xử lý nào đúng nhất?",
+		"question": "Một video 10 giây khiến em nghĩ một sinh viên có lỗi. Trước khi kết luận, điều gì cần làm nhất?",
 		"options": [
-			"Có tên tác giả và năm xuất bản nên vẫn dùng các con số mà AI đưa ra.",
-			"Lỗi dẫn nguồn chứng minh mọi nghiên cứu về bình đẳng giới đều thiếu tin cậy.",
-			"Chưa dùng các con số 2.000 và 30%; tìm bản nghiên cứu gốc phù hợp rồi kiểm tra đối tượng, cách đo và kết quả."
+			"Tin tiêu đề vì video đã có hình ảnh.",
+			"Chọn theo ý kiến được nhiều lượt thích.",
+			"Xem bản đầy đủ và kiểm tra chuyện đã xảy ra."
 		],
 		"answer": 2,
-		"explain": "Nguồn dẫn không hỗ trợ khẳng định đã nêu. Cần đối chiếu đúng tài liệu và nội dung gốc; không chuyển từ lỗi dẫn nguồn của một bài sang bác bỏ cả một lĩnh vực nghiên cứu."
+		"explain": "Video ngắn có thể thiếu phần quan trọng. Đừng vội kết tội khi chưa biết đủ sự việc."
 	}
 }
 const OBJECTS := [

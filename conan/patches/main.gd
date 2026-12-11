@@ -4,7 +4,7 @@ const Actor = preload("res://scripts/actor.gd")
 const Data = preload("res://scripts/case_data.gd")
 const Sound = preload("res://scripts/sound.gd")
 const View = preload("res://scripts/evidence_view.gd")
-const SAVE_PATH := "user://conan47_save_v4.json"
+const SAVE_PATH := "user://conan47_save_v5.json"
 const MAP_SIZE := Vector2(1536,1024)
 var world: Node2D
 var actors: Node2D
@@ -360,6 +360,7 @@ func _build_ui() -> void:
 	ui.add_child(screen_flash)
 
 func _clear_modal(title_text: String, eyebrow: String = "HỒ SƠ ĐIỀU TRA") -> void:
+	if sound: sound.stop_narration()
 	modal_panel.custom_minimum_size = Vector2(900,0)
 	modal_scroller.custom_minimum_size = Vector2(900,550)
 	modal_body.custom_minimum_size = Vector2(846,0)
@@ -375,10 +376,24 @@ func _clear_modal(title_text: String, eyebrow: String = "HỒ SƠ ĐIỀU TRA") 
 	_label(title_text,29,modal_body,Color("f0e3ce"))
 
 func _close_modal() -> void:
+	if sound: sound.stop_narration()
 	overlay.visible = false
 	modal = false
 	active_modal = ""
 	_update_hud()
+
+func _play_evidence_audio(id: String) -> void:
+	if not sound.enabled:
+		sound.toggle()
+		sound_button.text = "Âm thanh: Bật"
+	sound.narrate(id)
+
+func _evidence_audio(id: String) -> void:
+	var controls := _row()
+	_button("Nghe lại",func(): _play_evidence_audio(id),controls)
+	_button("Dừng đọc",func(): sound.stop_narration(),controls)
+	# Opened from a player interaction, so speech starts without another tap.
+	sound.narrate(id)
 
 func _row() -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -411,17 +426,61 @@ func _title() -> void:
 	_text("Khám phá hiện trường · Kiểm tra bản gốc · Đối chiếu vật chứng · Vạch trần hung thủ")
 	_text("Mỗi nhân chứng có 4 câu suy luận, tổng 12 câu. Mỗi câu chỉ chọn một lần. Đúng ít nhất 8/12 câu để bắt hung thủ.")
 	var row := _row()
-	_button("Bắt đầu vụ án",_begin_intro,row,true)
+	_button("Bắt đầu vụ án",_case_briefing,row,true)
 	var resume := _button("Tiếp tục đã lưu",_load_game,row)
 	resume.disabled = not FileAccess.file_exists(SAVE_PATH)
 	_button("Cách chơi",_instructions,row)
 	_label("1 người chơi · Pixel 2D · Bản chơi thử Godot\nCó cảnh ám chỉ án mạng, không máu me. Nhân vật vụ án là hư cấu.",13,modal_body,Color("91abb4"))
 
+func _case_briefing() -> void:
+	_clear_modal("Làm quen với vụ án", "NHÓM THÁM TỬ NHÍ")
+	active_modal = "case_briefing"
+	_evidence_audio("case_intro")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation",14)
+	grid.add_theme_constant_override("v_separation",12)
+	modal_body.add_child(grid)
+	var people := [
+		["takeda","Nạn nhân","Người mang chiếc túi nâu tới cuộc hẹn."],
+		["aoki","Nhân chứng · Chủ tiệm ảnh","Giữ bản camera gốc gần nơi xảy ra vụ án."],
+		["sasaki","Nhân chứng · Người giao hàng","Xuất hiện trong đoạn video đang được chia sẻ."],
+		["mizuno","Nhân chứng · Cộng tác viên","Người có cuộc hẹn với Takeda trước vụ án."]]
+	for person in people:
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card_style := _style(Color("1a3c49"),Color("355764"),8)
+		card_style.content_margin_top = 8
+		card_style.content_margin_bottom = 8
+		card_style.content_margin_left = 10
+		card_style.content_margin_right = 10
+		card.add_theme_stylebox_override("panel",card_style)
+		grid.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation",12)
+		card.add_child(row)
+		var portrait := TextureRect.new()
+		portrait.texture = cast[person[0]].portrait_texture()
+		portrait.custom_minimum_size = Vector2(64,72)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(portrait)
+		var copy := VBoxContainer.new()
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(copy)
+		_label(cast[person[0]].display_name,17,copy,Color("e5b97a"))
+		_label(person[1],14,copy,Color("9cd2d3"))
+		_label(person[2],15,copy)
+	_text("Mỗi nhân chứng có 4 câu hỏi. Hãy kiểm tra bằng chứng trước khi kết luận.")
+	var actions := _row()
+	_button("Bắt đầu điều tra",_begin_intro,actions,true)
+	_button("Quay lại",_title,actions)
+
 func _instructions() -> void:
 	_clear_modal("Cách chơi", "ĐIỀU TRA BẰNG CHỨNG CỨ")
 	_text("WASD hoặc phím mũi tên: di chuyển. E hoặc Space: kiểm tra vật / trò chuyện gần bạn. J: sổ chứng cứ. H: gợi ý. Esc: menu.")
 	_text("Điện thoại: kéo ở góc trái dưới để di chuyển; chạm nút Kiểm tra. Chơi màn hình ngang để có tầm nhìn rộng.")
-	_text("Chấm đỏ trên minimap là nơi cần đến. Mỗi nhân chứng có 4 câu suy luận về Học viện, chính trị, bình đẳng giới và mạng xã hội; tổng 12 câu, mỗi câu có ba phương án. Các tình huống là giả định. Mỗi câu chỉ chọn một lần. Đúng ít nhất 8/12 câu để bắt hung thủ; kết quả được tính sau khi hoàn thành điều tra.")
+	_text("Chấm đỏ trên minimap là nơi cần đến. Mỗi nhân chứng có 4 câu suy luận về Học viện, chính trị, bình đẳng giới và mạng xã hội; tổng 12 câu, mỗi câu có ba phương án. Các tình huống là giả định. Mỗi câu chỉ chọn một lần. Bằng chứng có giọng đọc tự động; dùng Nghe lại hoặc Dừng đọc khi cần. Đúng ít nhất 8/12 câu để bắt hung thủ; kết quả được tính sau khi hoàn thành điều tra.")
 	_text("Haibara, Mitsuhiko và Genta đưa mẹo ngắn. Mori và Yusaku gợi ý cách suy luận sâu hơn. Tiến độ tự lưu sau mỗi manh mối.")
 	_button("Đã hiểu",_title if active_modal == "title" else _close_modal,_row(),true)
 
@@ -855,6 +914,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if intro_running or ending_running or question_locked or ending_outcome != "": return
 		if modal:
 			if active_modal == "title": return
+			if active_modal == "case_briefing":
+				_title()
+				return
 			_close_modal()
 		else: _pause_menu()
 	if event is InputEventScreenTouch:
@@ -907,6 +969,7 @@ func _interact() -> void:
 	match nearby:
 		"mori":
 			_clear_modal("Một người đã bị kết tội trên mạng")
+			_evidence_audio("briefing")
 			_portrait("mori","Clip 18 giây cho thấy Sasaki tranh luận với Takeda. Nhưng nó chưa cho biết chuyện gì xảy ra sau đó. Cháu hãy kiểm tra vị trí điện thoại rơi ở ngõ sau nhà ga.")
 			_text("Cảnh sát đã phong tỏa hiện trường. Mori sẽ cung cấp bản sao vật chứng đã được kiểm tra; nhóm không làm xáo trộn đồ gốc.")
 			_button("Đến hiện trường",func(): _advance("",1);_close_modal(),_row(),true)
@@ -923,6 +986,7 @@ func _interact() -> void:
 
 func _phone_scene() -> void:
 	_clear_modal("Tiếng rung cạnh bồn cây", "HIỆN TRƯỜNG · VẬT CHỨNG 01")
+	_evidence_audio("appointment")
 	_portrait("conan","Có vết trượt trên nền ướt. Chiếc điện thoại đã rơi ở đây, nhưng chiếc túi nâu của Takeda thì không còn.")
 	_text("Mori cho nhóm xem ảnh điện thoại gốc đã thu giữ. Tin nhắn cuối cùng, lúc 21:02:")
 	var card := PanelContainer.new()
@@ -934,6 +998,7 @@ func _phone_scene() -> void:
 
 func _video_scene() -> void:
 	_clear_modal("Chuyện gì xảy ra sau giây 18?", "TIỆM ẢNH AOKI · BẢN GỐC CÒN LƯU")
+	_evidence_audio("original")
 	_portrait("aoki","Tôi gửi đoạn phim cho nhóm cư dân để tìm nhân chứng. Clip đang lan truyền đã bị cắt ngắn. Bản gốc vẫn còn trên máy ghi.")
 	var view := View.new()
 	view.mode = "video"
@@ -1041,6 +1106,7 @@ func _correct_answers() -> int:
 
 func _alibi_scene() -> void:
 	_clear_modal("Không kết tội từ một cuộc tranh luận", "NGUỒN ĐỘC LẬP · ĐỐI CHIẾU THỜI GIAN")
+	_evidence_audio("alibis")
 	_portrait("sasaki","Tôi giao nhầm địa chỉ. Takeda chỉ lại cho tôi rồi tôi quay về cửa hàng nhận đơn tiếp theo.")
 	_text("Cảnh sát đã đối chiếu thời gian của các máy ghi. Hai bản lưu liên tục cho thấy:")
 	_clue_card("SASAKI · CỬA HÀNG TIỆN LỢI","21:03–21:09: xuất hiện liên tục tại quầy xử lý đơn lỗi. Không rời khỏi khung hình.")
@@ -1050,6 +1116,7 @@ func _alibi_scene() -> void:
 
 func _screenshot_scene() -> void:
 	_clear_modal("Một ảnh chụp có đủ không?", "MIZUNO REN · NGƯỜI CÓ CUỘC HẸN")
+	_evidence_audio("screenshot")
 	_portrait("mizuno","Tôi đã đổi ý không đến. Tôi nhắn hủy rồi, nhưng chắc Takeda chưa đọc. Đây là ảnh chụp tin nhắn.")
 	_clue_card("ẢNH MIZUNO ĐƯA RA","21:01 · ‘Tôi bận, không đến được.’ Không có dữ liệu gốc đi kèm ảnh.")
 	_clue_card("CUỘC TRÒ CHUYỆN TRÊN MÁY TAKEDA","Tin nhắn hẹn lúc 21:02 vẫn còn. Không tìm thấy tin nhắn hủy như ảnh chụp.")
@@ -1058,6 +1125,7 @@ func _screenshot_scene() -> void:
 
 func _route_scene() -> void:
 	_clear_modal("Nối hai góc camera", "NGÕ PHÍA ĐÔNG · SỰ KIỆN CHUNG")
+	_evidence_audio("route_intro")
 	_text("Camera A và B không chạy cùng giờ. Cùng chiếc xe vệ sinh xuất hiện ở cả hai khung hình giúp nối đúng đoạn ghi.")
 	var view := View.new()
 	view.mode = "route"
@@ -1067,6 +1135,7 @@ func _route_scene() -> void:
 	var row := _row()
 	_button("Cùng chiếc xe vệ sinh đi qua",func():
 		_clear_modal("Đường chạy dẫn tới nhà xe")
+		_evidence_audio("route")
 		_portrait("conan","Ở khung đầu Takeda có túi nâu. Khi chạy ra, người áo đen ôm một vật màu nâu. Hai camera nối được bằng cùng chiếc xe vệ sinh, không chỉ bằng giờ hiển thị.")
 		_clue_card("ĐOẠN GHI LIÊN TỤC","Người áo đen mang túi vào nhà xe. Mizuno bước ra sau đó, không còn áo khoác và túi. Không có người khác đi qua cửa.")
 		_text("Yusaku: ‘Kiểm tra cả những gì camera không thấy. Nhà xe có lối thoát nào khác không?’")
@@ -1075,6 +1144,7 @@ func _route_scene() -> void:
 
 func _exit_scene() -> void:
 	_clear_modal("Một lối vào, một người bước ra", "NHÀ XE · KIỂM TRA GIẢ THUYẾT")
+	_evidence_audio("exit")
 	_text("Phía sau nhà xe, cánh cửa phụ được niêm phong từ đợt sửa chữa trước. Cảnh sát kiểm tra trực tiếp: dấu niêm phong cũ còn nguyên, cửa không sử dụng được. Cửa sổ có song cố định.")
 	_clue_card("ĐỐI CHIẾU BẢN GHI ĐẦY ĐỦ","Camera bao quát cửa chính. Bản ghi trước đó xác nhận nhà xe không có người. Từ khi bóng đen vào đến lúc Mizuno ra, không ai khác đi qua cửa.")
 	_portrait("conan","Nếu có người thứ hai trong đó, người ấy phải vào hoặc ra bằng đâu? Lối sau không sử dụng được. Bây giờ phải tìm chiếc túi.")
@@ -1082,6 +1152,7 @@ func _exit_scene() -> void:
 
 func _garage_scene() -> void:
 	_clear_modal("Bên trong nhà xe", "KHÁM XÉT CÙNG CẢNH SÁT")
+	_evidence_audio("garage_intro")
 	_text("Mùi ẩm và ánh đèn yếu. Có ba dãy tủ ở cuối phòng. Vệt nước mới kéo từ cửa về phía chân tủ bên phải; bụi trên tay nắm tủ đó vừa bị lau mất.")
 	var row := _row()
 	for i in range(3):
@@ -1103,6 +1174,7 @@ func _open_cabinet(index: int) -> void:
 		_toast("Chỉ có đồ cũ, không có dấu vết mới. Vệt nước dẫn về tủ bên phải.")
 		return
 	_clear_modal("Chiếc túi không biến mất", "VẬT CHỨNG QUYẾT ĐỊNH")
+	_evidence_audio("bag")
 	_portrait("conan","Túi nâu của Takeda. Chiếc áo khoác đen nằm ngay bên cạnh. Cảnh sát đã xác nhận đồ bên trong thuộc về nạn nhân.")
 	_clue_card("TÀI LIỆU TRONG TÚI","Bài điều tra tài khoản từ thiện giả. Mizuno phụ trách nội dung cho tài khoản đó; Takeda nhờ chính người cộng tác này kiểm tra bài mà chưa biết sự liên quan của anh ta.")
 	_text("Động cơ giải thích vì sao hung thủ lấy túi. Chuỗi camera và vật chứng mới là cơ sở nối người áo đen với Mizuno.")
@@ -1121,6 +1193,7 @@ func _deduction(_index: int) -> void:
 		_toast("Còn thiếu chứng cứ. Kiểm tra nhiệm vụ hiện tại.")
 		return
 	_clear_modal("Ghép lại sự thật", "BẢNG SUY LUẬN")
+	_evidence_audio("deduction")
 	_portrait("conan","Bản camera gốc, ngoại phạm, đường chạy và vật chứng đều dẫn đến Mizuno. Nhóm đã trả lời bốn câu hỏi tại mỗi nhân chứng.")
 	_text(_ending_rule_text())
 	_button("Kết luận vụ án",func():
@@ -1287,7 +1360,7 @@ func _ending_results() -> void:
 	_clue_card("KỸ NĂNG CHO ĐỜI SỐNG VÀ HỌC TẬP","Đọc đủ ngữ cảnh • Kiểm tra nguồn độc lập • Phân biệt số lượng và tỷ lệ • Phản biện chính sách bằng chứng cứ • Bảo vệ dữ liệu cá nhân.")
 	_text(_ending_rule_text()+" Mỗi câu chỉ được chọn một lần.")
 	var row := _row()
-	_button("Chơi lại vụ án",_begin_intro,row,true)
+	_button("Chơi lại vụ án",_case_briefing,row,true)
 	_button("Xem lại đoạn kết",func(): _play_ending(good),row)
 	_button("Về màn hình đầu",_title,row)
 	_save_game()
@@ -1298,14 +1371,18 @@ func _correction_scene() -> void:
 func _results() -> void:
 	_ending_results()
 
-func _clue_card(title_text: String, body: String) -> void:
+func _clue_card(title_text: String, body: String, voice_id: String = "") -> void:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel",_style(Color("1a3c49"),Color("355764"),9))
 	modal_body.add_child(card)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation",6)
 	card.add_child(v)
-	_label(title_text,14,v,Color("e5b97a"))
+	var heading := HBoxContainer.new()
+	v.add_child(heading)
+	var title_label := _label(title_text,14,heading,Color("e5b97a"))
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if voice_id != "": _button("Nghe",func(): _play_evidence_audio(voice_id),heading)
 	_label(body,16,v,Color("cbdcdb"))
 
 func _journal() -> void:
@@ -1313,7 +1390,7 @@ func _journal() -> void:
 	_clear_modal("Sổ điều tra · " + str(evidence.size()) + "/7", "EDOGAWA CONAN")
 	if evidence.is_empty(): _text("Chưa có chứng cứ. Gặp Mori để nhận hồ sơ vụ án.")
 	for clue_id in evidence:
-		_clue_card(Data.CLUES[clue_id][0],Data.CLUES[clue_id][1])
+		_clue_card(Data.CLUES[clue_id][0],Data.CLUES[clue_id][1],clue_id)
 	_button("Đóng sổ",_close_modal,_row(),true)
 
 func _friend_hint() -> void:
@@ -1359,7 +1436,7 @@ func _pause_menu() -> void:
 
 func _save_game() -> void:
 	if tests_mode: return
-	var data := {"version":4,"phase":phase,"evidence":evidence,"quiz_first":quiz_first,"completed_quizzes":completed_quizzes,"solved":solved,"ending_outcome":ending_outcome,"last_mistake":last_mistake,"position":[player.position.x,player.position.y]}
+	var data := {"version":5,"phase":phase,"evidence":evidence,"quiz_first":quiz_first,"completed_quizzes":completed_quizzes,"solved":solved,"ending_outcome":ending_outcome,"last_mistake":last_mistake,"position":[player.position.x,player.position.y]}
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file: file.store_string(JSON.stringify(data))
 
@@ -1367,7 +1444,7 @@ func _load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH): return
 	var file := FileAccess.open(SAVE_PATH,FileAccess.READ)
 	var data = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary or int(data.get("version",0)) != 4:
+	if not data is Dictionary or int(data.get("version",0)) != 5:
 		_toast("Không đọc được bản lưu. Bạn có thể bắt đầu vụ án mới.")
 		return
 	phase = clampi(int(data.get("phase",0)),0,9)

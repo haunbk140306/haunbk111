@@ -54,7 +54,19 @@ func run() -> void:
 	check(appearances.size() == 14,"All crowd NPCs have distinct appearances")
 	check(game.team[3].skin_id == "ayumi" and game.team[3].frames.size() == 4,"Ayumi has her own four-frame sprite")
 	await snap("Conan_Godot_Trang_Dau")
-	game._begin_intro()
+	press("Bắt đầu vụ án")
+	check(game.active_modal == "case_briefing","New game opens character briefing first")
+	for frame in range(8): await process_frame
+	check(game.modal_body.find_children("*","TextureRect",true,false).size() == 4,"Briefing shows victim and three witnesses")
+	var intro_text := ""
+	for label in game.modal_body.find_children("*","Label",true,false): intro_text += label.text+" "
+	for name in ["Takeda Naoki","Aoki Misaki","Sasaki Yuta","Mizuno Ren","Nạn nhân"]:
+		check(intro_text.contains(name),"Briefing identifies "+name)
+	check(not intro_text.contains("Mizuno là hung thủ"),"Briefing does not reveal culprit")
+	check(game.sound.narration_id == "case_intro","Character briefing has Vietnamese narration")
+	check(find_button(game.modal_body,"Bắt đầu điều tra") != null,"Briefing has a clear start button")
+	press("Bắt đầu điều tra")
+	check(not game.sound.narration.playing,"Starting cinematic stops briefing narration")
 	for i in range(15):
 		game._intro_update(1.0)
 		await process_frame
@@ -75,6 +87,36 @@ func run() -> void:
 
 	game._end_intro()
 	check(game.sound.police_remaining == 0.0,"Skipping intro stops police audio")
+	game._close_modal()
+	# All clue summaries and scene instructions have packaged Vietnamese voice tracks.
+	for id in ["case_intro","briefing","appointment","original","alibis","screenshot","route_intro","route","exit","garage_intro","bag","deduction"]:
+		var path: String = "res://assets/narration/"+str(id)+".mp3"
+		check(FileAccess.file_exists(path),"Voice file exists: "+id)
+		var voice := AudioStreamMP3.load_from_buffer(FileAccess.get_file_as_bytes(path))
+		check(voice != null and voice.get_length() > 5.0,"Voice track decodes: "+id)
+	game._phone_scene()
+	check(game.sound.narration_id == "appointment" and game.sound.narration.playing,"Evidence starts narration automatically")
+	check(game.sound.music.volume_db < -22.0,"Background music lowers during narration")
+	press("Dừng đọc")
+	check(not game.sound.narration.playing and game.sound.music.volume_db == -22.0,"Stop restores background music")
+	press("Nghe lại")
+	check(game.sound.narration_id == "appointment","Replay selects the current evidence")
+	game._alibi_scene()
+	check(game.sound.narration_id == "alibis","Opening another evidence replaces the narration")
+	game._quiz("camera_gap",func(): game._close_modal(),"aoki")
+	check(not game.sound.narration.playing,"Questions stop evidence narration")
+	game._phone_scene()
+	game._close_modal()
+	check(not game.sound.narration.playing,"Closing evidence stops speech")
+	game.sound.toggle()
+	game._phone_scene()
+	check(not game.sound.narration.playing,"Muted scenes do not auto-play narration")
+	press("Nghe lại")
+	check(game.sound.enabled and game.sound.narration.playing,"Explicit replay enables speech after muting")
+	game.sound.toggle()
+	check(not game.sound.narration.playing,"Muting also stops narration")
+	game.sound.toggle()
+	check(not game.sound.narration.playing,"Unmuting does not restart an old narration")
 	game._close_modal()
 	var first_guide: Vector2 = game._navigation_waypoint()
 	check(game.guide_path.size() > 1,"Guidance finds a street route to Mori")
@@ -134,6 +176,9 @@ func run() -> void:
 		for id in game.Data.WITNESS_QUIZZES[witness]:
 			check(not question_ids.has(id),"Questions do not repeat across witnesses")
 			check(game.Data.QUIZZES[id].options.size() == 3,"Three reasoning alternatives")
+			check(game.Data.QUIZZES[id].question.split(" ",false).size() <= 35,"Question is short and easy to read")
+			for option in game.Data.QUIZZES[id].options:
+				check(str(option).split(" ",false).size() <= 17,"Answer is brief")
 			question_ids[id] = true
 	check(question_ids.size() == 12,"Twelve unique questions")
 	# Let layout settle: text choices must stay compact even after many frames.

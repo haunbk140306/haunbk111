@@ -10,3 +10,8 @@ Original source: https://freesound.org/people/MultiMax2121/sounds/156869/
 Approved YouTube sample: https://www.youtube.com/watch?v=xTUCc77n8II
 Retrieved copy: https://sfxfree.com/audio/fs-156869
 Excerpt 00:06-00:14, converted to mono WAV with edge fades and mild filtering.
+
+Evidence narration: synthetic Vietnamese speech, Microsoft Edge online text-to-speech, vi-VN-HoaiMyNeural, rate -5%, generated using edge-tts.
+Tool: https://github.com/rany2/edge-tts
+Narration scripts are fictional case summaries written for this game. Voice is synthesized, not a recording of a real student, witness or school employee.
+Per-track scripts and SHA-256 checksums: narration/manifest.json.
